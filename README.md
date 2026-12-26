@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://bozhufarm.com/xiaoyou/"><b>在线试玩</b></a> ·
   <a href="https://bozhufarm.com/xiaoyou/download/Xiaoyou-arm64.dmg"><b>下载 Mac 测试版</b></a> ·
-  <a href="https://bozhufarm.com/xiaoyou/download/Xiaoyou-Windows-x64-Beta-1.exe"><b>下载 Windows Beta</b></a> ·
+  <a href="https://bozhufarm.com/xiaoyou/download/Xiaoyou-Windows-x64-Beta-2.exe"><b>下载 Windows Beta</b></a> ·
   <a href="#怎么安装">安装</a> ·
   <a href="#问答">问答</a> ·
   <a href="https://github.com/woniuniuniu/xiaoyou/issues">反馈问题</a>
@@ -58,11 +58,11 @@
 
 ## 怎么安装
 
-### Windows 10 / 11 x64（Beta 1）
+### Windows 10 / 11 x64（Beta 2）
 
-[下载 Windows 安装包](https://bozhufarm.com/xiaoyou/download/Xiaoyou-Windows-x64-Beta-1.exe)，打开后按提示安装。缺少 WebView2 时需要联网。安装包未签名，SmartScreen 可能阻止安装，请保留系统安全设置。
+[下载 Windows 安装包](https://bozhufarm.com/xiaoyou/download/Xiaoyou-Windows-x64-Beta-2.exe)，打开后按提示安装。缺少 WebView2 时需要联网。安装包未签名，SmartScreen 可能阻止安装，请保留系统安全设置。
 
-Windows 版支持本地任务整理，暂未接入 DeepSeek 和 Codex。键鼠联动可以在记事本里试用。
+Windows Beta 2 支持 DeepSeek。进入「偏好设置 → 任务整理 → DeepSeek」，粘贴自己的 API Key，点击「保存并启用 DeepSeek」。升级前请先退出旧版。键鼠联动可以在记事本里试用。
 
 ### Apple 芯片 Mac
 
@@ -78,7 +78,7 @@ Windows 版支持本地任务整理，暂未接入 DeepSeek 和 Codex。键鼠�
 
 可以。比如写下「剪完这周的 Vlog」，点开任务卡片就能看步骤。默认在本机整理，免费，不用填 API Key。
 
-在 Mac 上，如果自己接入 DeepSeek 或 Codex，新提交的任务会发给所选服务，可能产生费用。DeepSeek 密钥保存在 macOS 钥匙串里。反馈问题时，请隐去密钥和个人任务。
+启用 DeepSeek 后，新提交的任务会发给 DeepSeek，可能产生费用。密钥保存在 Windows 凭据管理器或 macOS 钥匙串里，可在「任务整理」中更换或删除。请求失败时自动在本机整理。Mac 版还可以选择 Codex。反馈问题时，请隐去密钥和个人任务。
 
 </details>
 

@@ -90,7 +90,7 @@ function watch(p){
  if(process.argv[2]){
    const [d]=await Promise.all([p.waitForEvent('download'),p.click('nav .download:not(.win)')])
    const [win]=await Promise.all([p.waitForEvent('download'),p.click('nav .win')])
-   assert.equal(win.suggestedFilename(),'Xiaoyou-Windows-x64-Beta-1.exe')
+   assert.equal(win.suggestedFilename(),'Xiaoyou-Windows-x64-Beta-2.exe')
    for(const [file,section] of [[win,'#win-install'],[d,'#install']]){
      const hash=require('node:crypto').createHash('sha256')
      for await(const chunk of await file.createReadStream()) hash.update(chunk)
