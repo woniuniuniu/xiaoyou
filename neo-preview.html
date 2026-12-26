@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" /><title>小柚 · 桌面预览</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fbf7b7;
+      overflow: hidden;
+    }
+    #wall {
+      display: flex;
+      position: absolute;
+      inset: -1% -0.2%;
+      gap: 0.1%;
+      filter: blur(1.7px);
+    }
+    #wall div {
+      flex: 1;
+      border-radius: 12vw;
+      box-shadow:
+        inset 2px 0 8px #eff68e,
+        inset -3px -1px 12px #91992a,
+        0 0 6px #8f9f2c88;
+      background: linear-gradient(#fff86b, #f1eb0b 30%, #92d900 51%, #7cebd0 84%, #c0faff);
+    }
+    #wall div:nth-child(2) {
+      background: linear-gradient(#e7ea02, #ffeb00 16%, #9ada08 45%, #eff0a2 65%, #d9eb00);
+    }
+    #wall div:nth-child(3),
+    #wall div:nth-child(5) {
+      background: linear-gradient(#fff12c, #97e200 34%, #8df3db 61%, #f1f1cf 84%);
+    }
+    #wall div:nth-child(4) {
+      background: linear-gradient(#7cce00, #7ff2e3 30%, #beefe0 39%, #78d808 53%, #fffad0 69%, #dfeb00);
+    }
+    #wall div:last-child {
+      background: linear-gradient(#fffb1f, #b8e500 24%, #f5f1bb 45%, #a3df00 65%, #55eada 91%);
+    }
+    #wall .stack {
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      background:linear-gradient(#fdffd9,#eee57c);
+      box-shadow:none;
+    }
+    #wall .stack i {
+      flex:1;
+      background:linear-gradient(#fdfde0,#f4f2c1 27%,#dfef19);
+      border-radius:10vw;
+      box-shadow:inset 3px 4px 14px #b1ab30ab, inset -3px -5px 10px #968f166b;
+    }
+    #wall .stack:nth-child(2) i:first-child {
+      flex:1.58;
+      background:linear-gradient(#faff30,#efd900 48%,#91dc00 94%);
+    }
+    #wall .stack:nth-child(4) i:first-child,#wall .stack:last-child i:last-child {
+      background:linear-gradient(#9bd701,#71db08 28%,#70ecdc 88%,#aafbf3);
+    }
+    #wall .stack:nth-child(4) i:nth-child(2){
+      flex:none;
+      aspect-ratio:1;
+      background:linear-gradient(#a2d704,#79edde 74%,#befdec);
+    }
+    #wall .stack:last-child i:first-child{
+      background:linear-gradient(#fcff40,#efdf00 32%,#a1d900);
+    }
+    #wall .stack:last-child i:nth-child(2){flex:.60;background:transparent;box-shadow:none}
+    iframe {
+      position: absolute;
+      left: 12px;
+      top: 14px;
+      width: 354px;
+      height: 520px;
+      border: 0;
+    }
+    #stage {
+      position: absolute;
+      bottom: 2%;
+      right: 2%;
+      width: min(34vw, 310px);
+      aspect-ratio: 1;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <div id="wall">
+    <div></div>
+    <div class="stack"><i></i><i></i></div>
+    <div></div>
+    <div class="stack"><i></i><i></i><i></i></div>
+    <div></div><div></div>
+    <div class="stack"><i></i><i></i><i></i></div>
+  </div>
+  <iframe src="neo.html" title="小柚"></iframe>
+  <div id="stage"><canvas></canvas></div>
+  <script type="module" src="/src/neo/preview.ts"></script>
+</html>

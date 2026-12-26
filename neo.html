@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>小柚 · 待办</title>
+  </head>
+  <body>
+    <main>
+
+      <header>
+        <button id="walk" aria-label="让小柚跑一圈" title="让小柚跑一圈"></button>
+        <section class="summary">
+          <h1 id="date"></h1>
+          <div>
+            <span id="day"></span><span id="count"></span>
+          </div>
+        </section>
+        <div class="controls">
+          <button id="search" aria-label="搜索" title="搜索"></button>
+          <button id="settings" title="偏好设置" aria-label="偏好设置"></button>
+          <button id="fold" title="收起或展开" aria-label="收起或展开" aria-expanded="true"></button>
+        </div>
+      </header>
+      <div id="body">
+        <form id="add">
+          <button id="plus" aria-label="添加任务"></button>
+          <textarea id="title" rows="1" autocomplete="off" maxlength="4000" placeholder="输入任务，回车添加" aria-label="新建待办"></textarea>
+          <button type="button" id="newTask" title="新建待办  ⌘N" aria-label="新建待办"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M5 12H19M12 5V19"/></svg>新建待办</button>
+          <button type="button" id="brain" title="选择任务整理方式" aria-label="整理偏好"></button>
+        </form>
+        <div id="linkHint" hidden>
+          <button id="linkStart"></button>
+          <button id="linkLater" title="稍后设置" aria-label="稍后设置"></button>
+        </div>
+        <input id="query" type="search" hidden placeholder="搜索所有任务与步骤" aria-label="搜索所有任务与步骤" />
+        <div id="tasks"></div>
+        <nav aria-label="任务列表"><i class="lens" aria-hidden="true"></i>
+          <button data-tab="today">今天</button>
+          <button data-tab="future">计划</button>
+          <button data-tab="done">已完成</button>
+          <button id="pantry" aria-haspopup="dialog">食盒</button>
+        </nav>
+      </div>
+      <span id="feedback" role="status"></span>
+      <dialog id="sheet"></dialog>
+      <dialog id="foodSheet" aria-labelledby="foodHeading">
+        <button id="foodClose" aria-label="关闭食盒"></button>
+        <div class="ticket">
+          <div class="cover" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="seal" aria-hidden="true"></div><h2 id="foodHeading">小柚的食盒</h2>
+          <p id="fed"></p>
+          <div class="tear"></div>
+          <button id="big"></button>
+          <button id="small"></button>
+        </div>
+        <span id="foodStatus" role="status"></span>
+      </dialog>
+    </main>
+    <script type="module" src="/src/neo/panel.ts"></script>
+  </body>
+</html>

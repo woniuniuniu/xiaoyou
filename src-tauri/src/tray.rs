@@ -124,7 +124,7 @@ fn default_tray_tooltip(lang: &str) -> String {
             return t(lang, "tray.tooltip_admin");
         }
     }
-    t(lang, "tray.tooltip")
+    t(lang, "tray.tooltip").replace("KuroCat", "小柚")
 }
 
 fn format_tray_breed_label(lang: &str, cat: &CatSkinConfig) -> String {
@@ -1212,7 +1212,7 @@ pub fn refresh_tray_menu(app: &AppHandle) {
     let settings = state.settings.lock().unwrap().clone();
     let paused = state.paused_guard.load(std::sync::atomic::Ordering::SeqCst);
     let tip = if paused {
-        format!("KuroCat ({})", t(&settings.language, "tray.pause_guard"))
+        format!("小柚 ({})", t(&settings.language, "tray.pause_guard"))
     } else {
         default_tray_tooltip(&settings.language)
     };
@@ -1252,7 +1252,7 @@ pub fn set_pause_guard(app: &AppHandle, paused: bool) -> bool {
     };
     if let Some(tray) = app.tray_by_id("kuro-tray") {
         let tip = if paused {
-            format!("KuroCat ({})", t(&lang, "tray.pause_guard"))
+            format!("小柚 ({})", t(&lang, "tray.pause_guard"))
         } else {
             default_tray_tooltip(&lang)
         };

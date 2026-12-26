@@ -21,3 +21,19 @@ android/app/src/main/assets/web/
 *.keystore
 *.apk
 *.aab
+
+# 小柚的本机构建和个人设置
+.env
+.env.*
+*.dmg
+*.app/
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.xcuserstate
+.codex/
+web/site/assets/pet.js
+web/site/download/
+src-tauri/gen/schemas/macOS-schema.json

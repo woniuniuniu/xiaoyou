@@ -1,0 +1,47 @@
+#sheet .linkRows #shoot svg:first-child { color:#8a56d8 }
+#sheet:has(.themes) .group+.group { margin-top:8px }
+#sheet:has(.themes) :is(.group label,.linkRows button) { min-height:38px }
+@media (max-height:560px) {
+  #sheet:has(.themes) .themes button { height:53px }
+  #sheet:has(.themes) .sheet-title { margin-bottom:12px }
+  #sheet:has(.themes) .themes { margin-bottom:9px }
+}
+.onSet #linkHint { display:none }
+.onSet #settings { background:#ded1ff; color:#33274f }
+.onSet:has(#countIn:not([hidden])) > :is(header,#body) { visibility:hidden }
+#countIn {
+  position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; text-align:center; z-index:6; gap:12px;
+  background:radial-gradient(ellipse 94% 72% at 10% 3%,#dbeaff,transparent),
+    radial-gradient(ellipse 75% 60% at 98% 96%,#e4f9b1,transparent),#faf9ff;
+}
+.takeDial {
+  width:clamp(108px,30vh,156px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center;
+  background:conic-gradient(#5257dd var(--progress),#ffffffb3 0); position:relative;
+}
+.takeDial::before { content:""; position:absolute; inset:5px; background:#eeeefe; border-radius:50% }
+.takeDial strong { position:relative; font-size:clamp(44px,13vh,66px); font-weight:600; letter-spacing:-2px }
+.takeDial svg { position:absolute; top:-16px; width:46px; filter:drop-shadow(0 2px 3px #27294818) }
+#countIn h2 { margin:4px 0 0; font-size:20px }
+#countIn p,#sheet #director p { margin:0; font:400 13px/1.65 var(--yuzu-ui); color:#525469; text-align:center }
+#countIn div:last-child,.takeRow { display:flex; gap:8px; margin-top:6px }
+#countIn button { padding:10px 21px; background:white; border-radius:24px; font-weight:500 }
+#countIn #takeNow { background:var(--ink); color:white }
+.cueGrid { display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0 10px }
+.cueGrid button { position:relative; border-radius:17px; height:71px; flex-direction:column; gap:6px; background:#e0d1ff; font-weight:500 }
+.cueGrid button:nth-child(2),.cueGrid button:nth-child(6) { background:#e4f797 }
+.cueGrid button:nth-child(3),.cueGrid button:nth-child(4) { background:#d6e6ff }
+.cueGrid button:nth-child(5) { background:#ffcfac }
+.cueGrid button small { position:absolute;top:6px;right:10px;opacity:.55;font-size:11px }
+.cueGrid svg { width:22px;height:22px }
+.takeRow { margin:0 0 12px }
+.takeRow button { flex:1; font-size:12px; gap:4px; background:var(--paper); border-radius:13px; height:38px }
+.takeRow svg { width:15px }
+#takeExit { margin-top:14px }
+@media (max-height:445px) {
+  .cueGrid { margin-block:8px }
+  .cueGrid button { height:50px; gap:3px;font-size:12px }
+  .cueGrid svg { width:17px; height:17px }
+  #sheet #director p { font-size:11px }
+  #takeExit { margin-top:7px; height:35px }
+}

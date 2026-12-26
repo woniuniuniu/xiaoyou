@@ -3,7 +3,9 @@ import douyinFollowQrUrl from './assets/douyin-follow-qr.png';
 import { copyTextToClipboard } from './clipboardText';
 import { syncDeskOptions } from './deskOptions';
 import { invoke } from '@tauri-apps/api/core';
-import { emit, listen } from '@tauri-apps/api/event';
+import { appearance } from './neo/theme';
+import { quickMenu } from './neo/quick';
+import { emit, emitTo, listen } from '@tauri-apps/api/event';
 import { CAT_PIANO_SKILL_ID } from './piano/catPianoSkillMeta';
 import {
   isCanonicalOwnUid,
@@ -338,7 +340,7 @@ function saveInteractCollapsed(state: Record<InteractSectionId, boolean>): void 
 let settings: AppSettings = {
   x: null,
   y: null,
-  scale: 1,
+  scale: 0.74,
   opacity: 1,
   alwaysOnTop: true,
   yieldOnFullscreen: false,
@@ -355,14 +357,14 @@ let settings: AppSettings = {
   hudHotkey: 'Alt+Shift+H',
   autostart: true,
   autostartAdmin: false,
-  catBreed: 'black',
+  catBreed: 'neo-citrus',
   laoWuHandover: true,
   mcpEnabled: true,
-  mcpPort: 27420,
+  mcpPort: 27421,
   askBubbleEnabled: true,
   keyboardLayout: isMacPlatform() ? 'macbook' : '65',
   trackpadEnabled: false,
-  whiteKeyboard: false,
+  whiteKeyboard: true,
   keyboardOrientation: 'cat',
   privacyPasswordGuard: true,
   tailKeyMode: 'smart',
@@ -2821,6 +2823,7 @@ function syncDisplaySelectorUI(): void {
 }
 
 function syncUI(): void {
+  syncQuickMenu();
   setActiveLocale(settings.language, resolvedBackendLocale);
   const curLoc = getActiveLocale();
   document.documentElement.lang = curLoc;
@@ -3214,7 +3217,7 @@ function syncUI(): void {
 
   const headerEl = document.getElementById('menu-header');
   if (headerEl && activeCat) {
-    headerEl.textContent = formatHeaderCatName(activeCat);
+    headerEl.textContent = settings.catBreed === 'neo-citrus' ? '小柚' : formatHeaderCatName(activeCat);
     headerEl.style.color = activeCat.accentColor || '#c8f538';
   }
   if (wardrobeCurrentCharEl && activeCat) {
@@ -5420,8 +5423,8 @@ async function bootstrap(): Promise<void> {
     scaleValueEl.addEventListener('click', (e) => {
       e.stopPropagation();
       sliderDragging = false;
-      updateScaleSliderVisual(1.0);
-      void applySettingsPatch({ scale: 1.0 });
+      updateScaleSliderVisual(0.74);
+      void applySettingsPatch({ scale: 0.74 });
     });
   }
 
@@ -5681,6 +5684,7 @@ async function bootstrap(): Promise<void> {
   );
 
   await listen('kuro-menu-opened', async () => {
+    quickMode(true);
     volumeSliderDragging = false;
     closeFollowPopover();
     closeVolumePopover();
@@ -7152,4 +7156,53 @@ async function initMenuVisitDrawer(inTauri: boolean): Promise<void> {
   }
 }
 
+function readAutoWalk(): boolean {
+  try { return JSON.parse(localStorage.getItem('citrus.book.v1') || '{}').auto ?? true; }
+  catch { return true; }
+}
+let autoWalk = readAutoWalk();
+appearance();
+const quick = quickMenu({
+  desktop: true,
+  typingGuide: isMacPlatform() ? () => {
+    closeMenu();
+    void emitTo('neo', 'neo-typing-guide');
+  } : undefined,
+  close: closeMenu,
+  action(name) {
+    if (name === 'more') return quickMode(false);
+    if (name === 'quit') return void invoke('quit_app');
+    closeMenu();
+    void emitTo('main', 'neo-command', name);
+  },
+  change(key, value) {
+    if (key === 'auto') {
+      autoWalk = value;
+      void emitTo('neo', 'neo-auto', value);
+    } else void applySettingsPatch({ [key]: value });
+  },
+  scale(scale, preview) {
+    if (preview) void invoke('preview_scale', { scale }).catch(() => {});
+    else void applySettingsPatch({ scale });
+  },
+});
+function syncQuickMenu() { quick.sync({ ...settings, auto: autoWalk }); }
+function quickMode(simple: boolean) {
+  document.body.classList.toggle('neo-simple', simple);
+  quick.root.hidden = !simple;
+  if (simple) {
+    autoWalk = readAutoWalk();
+    syncQuickMenu();
+    quick.root.scrollTop = 0;
+  }
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === 'citrus.book.v1') { autoWalk = readAutoWalk(); syncQuickMenu(); }
+});
+const back = document.createElement('button');
+back.textContent = '‹  返回';
+back.className = 'y-back';
+back.onclick = e => { e.stopPropagation(); quickMode(true); };
+document.querySelector('.menu-header-row')?.prepend(back);
+quickMode(true);
 void bootstrap();

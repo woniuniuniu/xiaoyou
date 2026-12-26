@@ -1,0 +1,69 @@
+/* The native lens samples the desktop. The web layer contributes diffuse
+   light and a directional highlight along the curved edge. */
+:root[data-theme=glass] {
+  color-scheme:only light;
+  --glass-ink:#141414;
+  --opposite:#fff;
+  --halo:#fff5;
+  --surface:rgb(255 255 255 / calc(.14 + var(--frost,0) * .68));
+  --pool:#ffffff36;
+  --focus-pool:#ffffff82;
+}
+:root[data-theme=glass][data-glass-ink=white] {
+  --glass-ink:white;
+  --opposite:#111;
+  --halo:#0005;
+  --surface:rgb(0 0 0 / calc(.075 + var(--frost,0) * .69));
+  --pool:#ffffff1f;
+  --focus-pool:#ffffff42;
+}
+:root[data-theme=glass] :is(main,.yuzu-quick) {
+  --ink:var(--glass-ink);
+  --muted:color-mix(in srgb,var(--ink) 88%,transparent);
+  --dim:var(--muted);
+  --accent:var(--ink);
+  --track:color-mix(in srgb,var(--ink) 22%,transparent);
+  --line:color-mix(in srgb,var(--ink) 15%,transparent);
+  --hover:color-mix(in srgb,var(--ink) 9%,transparent);
+  --rim:inset 0 1px 1px #ffffff57,inset 0 -1px 1px #ffffff1f,0 1px 3px #0000000c;
+  --sheet:transparent;
+  --paper:transparent;
+  --go:transparent;
+  --inverse:var(--ink);
+  color:var(--ink);
+  background:linear-gradient(148deg,#ffffff27,#ffffff0a 39%,#ffffff05 68%,#ffffff18),var(--surface);
+  border-color:transparent;
+  box-shadow:inset 0 2px 5px #ffffff24,inset 0 -3px 9px #ffffff14,
+    inset 2px 0 3px #ffffff12,inset -2px 0 2px #00000008,
+    0 1px 2px #00000017,0 4px 12px #00000014;
+  -webkit-backdrop-filter:blur(18px) saturate(136%);
+  backdrop-filter:blur(18px) saturate(136%);
+  text-shadow:0 1px 3px var(--halo);
+}
+:root[data-theme=glass].native-glass :is(main,.yuzu-quick) {
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+:root[data-theme=glass] :is(main,.yuzu-quick)::before {
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:5; pointer-events:none;
+  padding:1px;
+  background:linear-gradient(138deg,#fff8 1%,#fff2 17%,#fff1 41%,#fff6 56%,#fff1 76%,#fff7),
+    radial-gradient(ellipse 68% 44% at var(--glint-x,31%) 0%,#fff8,transparent);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+:root[data-theme=glass] :is(button,label,textarea,input,select) { text-shadow:inherit }
+:root[data-theme=glass] :is(.mochi,.meadow) .cat-lines > path {
+  stroke:none; fill:none;
+}
+:root[data-theme=glass] .cat-lines > path:first-child {
+  stroke:currentColor; stroke-width:4.5; stroke-linejoin:round;
+}
+:root[data-theme=glass] .meadow .cat-lines > path:first-child { stroke-width:2.3 }
+:root[data-theme=glass] :is(.mochi,.meadow) .cat-lines > path:nth-child(n+5),
+:root[data-theme=glass] .blink g,:root[data-theme=glass] .poppy path[fill]:not([fill=none]) { fill:currentColor }
+:root[data-theme=glass] .poppy path[stroke] { stroke:currentColor; stroke-width:3 }
+:root[data-theme=glass] .poppy > g:last-child { display:none }
+@media (prefers-reduced-transparency:reduce) {
+  :root[data-theme=glass] :is(main,.yuzu-quick) { background:var(--opposite); -webkit-backdrop-filter:none; backdrop-filter:none }
+}

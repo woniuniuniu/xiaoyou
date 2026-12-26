@@ -86,6 +86,11 @@ static KEY_EVENTS_RECEIVED: AtomicU64 = AtomicU64::new(0);
 static ALT_HELD: AtomicBool = AtomicBool::new(false);
 static CTRL_HELD: AtomicBool = AtomicBool::new(false);
 static HOOKS_PAUSED: AtomicBool = AtomicBool::new(false);
+// Keep API key entry separate from the system password-field watcher.
+static KEY_ENTRY: AtomicBool = AtomicBool::new(false);
+pub fn set_key_entry(active: bool) {
+    KEY_ENTRY.store(active, Ordering::Release);
+}
 static PASSWORD_PRIVACY_ACTIVE: AtomicBool = AtomicBool::new(false);
 static EXPRESSION_HOTKEYS_ENABLED: AtomicBool = AtomicBool::new(true);
 static PAUSE_HOTKEY_SPEC: OnceLock<std::sync::Mutex<String>> = OnceLock::new();
@@ -1499,6 +1504,9 @@ pub fn start_global_hooks(app: AppHandle) {
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
             };
 
+            if KEY_ENTRY.load(Ordering::Acquire) && matches!(&msg, Some(RawHookMsg::KeyDown { .. })) {
+                continue;
+            }
             #[cfg(not(windows))]
             if let Some(ref m) = msg {
                 match *m {
@@ -1672,7 +1680,7 @@ pub fn start_global_hooks(app: AppHandle) {
                     }
                     RawHookMsg::KeyUp { vk, scan, source } => {
                         let idx = vk as usize;
-                        if PASSWORD_PRIVACY_ACTIVE.load(Ordering::Relaxed) {
+                        if PASSWORD_PRIVACY_ACTIVE.load(Ordering::Relaxed) || KEY_ENTRY.load(Ordering::Acquire) {
                             if idx < suppressed_hotkey_vks.len() {
                                 suppressed_hotkey_vks[idx] = false;
                             }
@@ -1930,7 +1938,7 @@ fn normalize_screen_point(x: i32, y: i32) -> (f64, f64) {
 }
 
 #[cfg(target_os = "macos")]
-fn normalize_screen_point(x: i32, y: i32) -> (f64, f64) {
+pub(crate) fn normalize_screen_point(x: i32, y: i32) -> (f64, f64) {
     use std::cell::Cell;
 
     thread_local! {
@@ -5028,7 +5036,7 @@ pub mod macos_hook {
     use std::ffi::c_void;
     use std::ptr::NonNull;
     use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU64, Ordering};
-    use std::sync::{Once, OnceLock};
+    use std::sync::OnceLock;
     use std::thread::{self, JoinHandle};
     use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
     use tauri::AppHandle;
@@ -5620,7 +5628,7 @@ pub mod macos_hook {
         })
     }
 
-    const MACOS_BUNDLE_ID: &str = "com.kurocat.pet";
+    const MACOS_BUNDLE_ID: &str = "org.woniu.citrus";
 
     fn current_macos_app_bundle() -> Option<std::path::PathBuf> {
         let exe = std::env::current_exe().ok()?;
@@ -5709,12 +5717,33 @@ pub mod macos_hook {
         });
     }
 
-    fn initialize_input_permissions() {
-        static INITIALIZED: Once = Once::new();
-        INITIALIZED.call_once(|| {
-            cleanup_stale_tcc_on_signature_change();
-            request_permissions_once();
-        });
+    // Automatic startup only observes existing grants. The Neo guide owns
+    // the Input Monitoring request. Never reset TCC or prompt for AX here.
+    pub fn neo_reconnect() {
+        ensure_appkit_keyboard_monitor();
+        request_reconnect();
+    }
+
+    pub fn neo_status() -> serde_json::Value {
+        let status = get_macos_input_status();
+        if std::env::var_os("YUZU_INPUT_DIAGNOSTIC").is_some() {
+            static REPORT: std::sync::Once = std::sync::Once::new();
+            REPORT.call_once(|| eprintln!(
+                "[yuzu] listen={} tap={} hid={} appkit={}",
+                status.input_monitoring, status.tap_active && status.tap_has_keyboard,
+                status.hid_active, status.appkit_active
+            ));
+        }
+        serde_json::json!({
+            "granted": status.input_monitoring,
+            "connected": (status.tap_active && status.tap_has_keyboard)
+                || (status.hid_active && status.hid_device_count > 0)
+                || (status.appkit_active && status.accessibility),
+            "protected": status.secure_input_enabled
+                || super::PASSWORD_PRIVACY_ACTIVE.load(Ordering::Acquire),
+            "paused": super::HOOKS_PAUSED.load(Ordering::Acquire),
+            "events": status.key_events_received,
+        })
     }
 
     fn request_permissions_once() {
@@ -6139,7 +6168,6 @@ pub mod macos_hook {
     }
 
     fn run_hid_loop() {
-        initialize_input_permissions();
         if is_macos_hid_keyboard_disabled_env(std::env::var("KUROCAT_MACOS_DISABLE_HID").ok().as_deref()) {
             eprintln!(
                 "[kurocat] macOS IOHIDManager keyboard channel disabled via KUROCAT_MACOS_DISABLE_HID; using CGEventTap + AppKit"
@@ -6343,7 +6371,6 @@ pub mod macos_hook {
     fn run_event_tap_loop() {
         let rl = unsafe { CFRunLoopGetCurrent() };
         HOOK_RUN_LOOP.store(rl, Ordering::Release);
-        initialize_input_permissions();
 
         let mouse_mask: CGEventMask = (1u64 << K_CG_EVENT_LEFT_MOUSE_DOWN)
             | (1u64 << K_CG_EVENT_LEFT_MOUSE_UP)

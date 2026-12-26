@@ -1,5 +1,7 @@
 #![recursion_limit = "256"]
 
+mod neo;
+mod neo_ai;
 mod activity_stats;
 mod aquarium_window;
 mod visit_chat_history;
@@ -1888,6 +1890,9 @@ async fn trim_idle_memory(app: AppHandle, force: Option<bool>) {
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct WindowCursorInfo {
+    #[cfg(target_os = "macos")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    screen: Option<(f64, f64)>,
     rel_x: f64,
     rel_y: f64,
     inside_window: bool,
@@ -2254,7 +2259,7 @@ async fn update_settings(app: AppHandle, mut patch: AppSettings) -> Result<AppSe
             "black".to_string()
         };
         if patch.mcp_port == 0 {
-            patch.mcp_port = 27420;
+            patch.mcp_port = 27421;
         }
         if patch.obs_port == 0 {
             patch.obs_port = 27421;
@@ -2805,7 +2810,7 @@ fn side_menu_geometry_for_window(
     }
 
     let mon_logical_h = work_area.3 as f64 / sf.max(0.5);
-    let menu_logical_h = (mon_logical_h - 24.0).clamp(360.0, 608.0);
+    let menu_logical_h = (mon_logical_h - 24.0).clamp(360.0, 424.0);
     let mw = (SIDE_MENU_LOGICAL_W * sf).round() as i32;
     let mh = (menu_logical_h * sf).round() as i32;
     let gap = (10.0 * sf).round() as i32;
@@ -3002,7 +3007,7 @@ fn tray_menu_geometry(
     };
 
     let mon_logical_h = work_area.3 as f64 / sf;
-    let menu_logical_h = (mon_logical_h - 24.0).clamp(360.0, 608.0);
+    let menu_logical_h = (mon_logical_h - 24.0).clamp(360.0, 424.0);
     let mw = (SIDE_MENU_LOGICAL_W * sf).round() as i32;
     let mh = (menu_logical_h * sf).round() as i32;
     let pad = (10.0 * sf).round() as i32;
@@ -3191,7 +3196,7 @@ fn fallback_side_menu_geometry(app: &AppHandle) -> (i32, i32, f64, f64, u32, u32
         (0, 0, (1920.0 * sf).round() as i32, (1030.0 * sf).round() as i32)
     };
     let mon_logical_h = wh as f64 / sf;
-    let menu_logical_h = (mon_logical_h - 24.0).clamp(360.0, 608.0);
+    let menu_logical_h = (mon_logical_h - 24.0).clamp(360.0, 424.0);
     let mw = (SIDE_MENU_LOGICAL_W * sf).round() as i32;
     let mh = (menu_logical_h * sf).round() as i32;
     let pad = (16.0 * sf).round() as i32;
@@ -3434,7 +3439,7 @@ async fn open_context_menu_with_anchor(
 
     #[cfg(target_os = "macos")]
     let geom = match tray_anchor {
-        Some(_) => (0, 0, SIDE_MENU_LOGICAL_W, 608.0, 0u32, 0u32),
+        Some(_) => (0, 0, SIDE_MENU_LOGICAL_W, 424.0, 0u32, 0u32),
         None => side_menu_geometry_for_window(&app, anchor_window.as_deref(), visual_bounds)
             .unwrap_or_else(|| fallback_side_menu_geometry(&app)),
     };
@@ -6541,6 +6546,15 @@ fn run_macos_native_drag(app: AppHandle, initial_cursor_pts: Option<(f64, f64)>)
         return false;
     }
 
+    // Both WKWebView's start_pet_drag and the inactive first-click path enter
+    // here. Hand off before the whole-window AppKit movement loop.
+    if !drag_via_middle && neo::split_enabled() {
+        let hit = neo::mac_drag_hit((start_cx, start_cy), &snap);
+        neo::track_drag(&app, (start_cx, start_cy), Some(hit));
+        MACOS_FALLBACK_FINALIZED.store(true, Ordering::Release);
+        return true;
+    }
+
     if from_fallback {
         guard.app = Some(app.clone());
         let _ = app.emit("kuro-native-drag", true);
@@ -7695,9 +7709,8 @@ async fn check_for_update() -> Result<updater::UpdateInfo, String> {
 
 #[tauri::command]
 async fn install_update(app: AppHandle, info: updater::UpdateInfo) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || updater::perform_update_install(&app, info))
-        .await
-        .map_err(|e| format!("安装更新任务异常: {}", e))?
+    let _ = (app, info);
+    Err("请通过小柚源码更新此版本".into())
 }
 
 fn is_allowed_release_url(url: &str) -> bool {
@@ -10383,6 +10396,15 @@ fn is_over_interactive_silhouette(rx: f64, ry: f64, layout: &str, peek_edge: &st
         return (over_head, over_head);
     }
 
+    if neo::split_enabled() {
+        let head = ((rx - 0.35) / 0.203).powi(2) + ((ry - 0.41) / 0.26).powi(2) <= 1.0;
+        let body = (0.17..0.58).contains(&rx) && (0.38..0.72).contains(&ry);
+        let tail = (0.02..0.23).contains(&rx) && (0.34..0.64).contains(&ry);
+        let display = (0.51..0.91).contains(&rx) && ry > 0.36 + (rx - 0.60).abs() * 0.54 && ry < 0.86;
+        let keyboard = (0.27..0.82).contains(&rx) && ry > 0.61 && ry < 0.98 - (rx - 0.55).abs() * 0.68;
+        return (head || body || tail || (!neo::is_apart() && (display || keyboard)), head || body || tail);
+    }
+
     // Cat body + upper head/ears silhouette:
     // Body oval covers torso & cheeks; dedicated upper head oval covers the cat's crown, forehead
     // and ears (which extend up to ry ≈ 0.136 in 3D/2D) so clicking/grabbing the top of the cat's
@@ -12214,7 +12236,8 @@ fn start_hit_test_loop(
                 last_alt_override,
                 near_local_gaze,
                 last_near_local_gaze,
-                eye_gaze_is_window,
+                // Neo eyes need the angle from the pet even across the desktop.
+                eye_gaze_is_window || neo::split_enabled(),
                 has_recent_global_mouse,
             ) {
                 last_cursor = (cx, cy);
@@ -12226,6 +12249,15 @@ fn start_hit_test_loop(
                 last_near_local_gaze = near_local_gaze;
                 last_cursor_emit = Instant::now();
                 let cursor_info = WindowCursorInfo {
+                    // Reuse hit-testing while the event tap is absent (e.g. Neo preview).
+                    // Window coordinates are pixels, CGDisplayBounds uses points.
+                    #[cfg(target_os = "macos")]
+                    screen: (!has_recent_global_mouse).then(|| {
+                        input_hook::normalize_screen_point(
+                            (cx as f64 / sf).round() as i32,
+                            (cy as f64 / sf).round() as i32,
+                        )
+                    }),
                     rel_x: pet_rx,
                     rel_y: pet_ry,
                     inside_window: inside_pet,
@@ -13286,6 +13318,24 @@ pub fn run() {
     companion_memory::init_from_disk();
     skills::sync_activity_tracking_flag();
     let mut initial_settings = load_settings();
+    // Migrate only the old untouched Citrus size, once. Keep the same lower-right anchor.
+    let compact = config::app_data_dir().join(".neo-compact-v1");
+    if !compact.exists() {
+        if !is_first_run && initial_settings.cat_breed == "neo-citrus"
+            && (initial_settings.scale - 1.0).abs() < 0.001
+        {
+            let (old_w, _) = window_dimensions(&initial_settings.keyboard_layout, 1.0);
+            let (new_w, _) = window_dimensions(&initial_settings.keyboard_layout, 0.74);
+            #[cfg(target_os = "macos")]
+            if let Some(x) = initial_settings.mac_origin_x.as_mut() {
+                *x += (old_w - new_w) as f64;
+            }
+            initial_settings.scale = 0.74;
+            save_settings(&initial_settings);
+        }
+        let _ = std::fs::create_dir_all(config::app_data_dir());
+        let _ = std::fs::write(compact, b"1");
+    }
     let mut initial_wardrobe = wardrobe::load_wardrobe_state();
     let dropin_updated_settings =
         wardrobe::ingest_dropin_packs(&mut initial_wardrobe, &mut initial_settings);
@@ -13890,13 +13940,15 @@ pub fn run() {
                     .unwrap_or(false);
                 obs::set_gamepad_state(active, raw);
             });
-            #[cfg(target_os = "macos")]
-            trackpad::watch(handle.clone());
             input_hook::set_expression_hotkeys_enabled(s.expression_hotkeys);
             input_hook::set_pause_hotkey(&s.pause_hotkey);
             input_hook::set_hud_hotkey(&s.hud_hotkey);
             tray::remember_visible_hud_mode(&s.desktop_hud_mode);
-            input_hook::start_global_hooks(handle.clone());
+            if !neo::neo_preview() {
+                #[cfg(target_os = "macos")]
+                trackpad::watch(handle.clone());
+                input_hook::start_global_hooks(handle.clone());
+            }
             privacy::start_password_privacy_watcher(
                 handle.clone(),
                 settings_for_setup.clone(),
@@ -13919,11 +13971,9 @@ pub fn run() {
             start_storage_watcher(handle.clone());
             #[cfg(windows)]
             win_start_single_instance_wake_listener(handle.clone());
-            updater::start_background_update_checker(handle.clone());
+            // The upstream installer would replace the custom build.
             start_skills_workday_watcher(handle.clone());
-            std::thread::spawn(|| {
-                companion_hooks::repair_legacy_companion_hooks_on_startup();
-            });
+            // Do not migrate other clients' global hooks from the Neo edition.
 
             let http_handle = handle.clone();
             let agent_handle = handle.clone();
@@ -14081,6 +14131,14 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            neo::plan_neo_task,
+            neo::neo_preview,
+            neo::neo_input,
+            neo::neo_glass,
+            neo_ai::neo_planner_key,
+            neo::neo_detach_enabled,
+            neo::neo_order_desk,
+            neo::neo_drag_desk,
             obs::load_local_whale_avatar,
             get_settings,
             trackpad_unavailable,

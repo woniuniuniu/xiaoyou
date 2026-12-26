@@ -1,3 +1,5 @@
+import { finishes, type Finish } from './neo/finishes';
+import { buildNotebook } from './neo/notebook';
 import * as THREE from 'three';
 import { macbookFinishes } from './macbookFinish';
 import { paintMacBookLegend } from './macbookLegend';
@@ -281,6 +283,7 @@ interface KeyEntry3D {
   scaleY: number;
   scaleZ: number;
   down: boolean;
+  strike: number;
   depth: number;
   glow: number;
 }
@@ -303,8 +306,9 @@ function getKeycapAtlas(
   keys: readonly KeySpec[],
   rotated180: boolean,
   white: boolean,
+  tone?:Finish,
 ): KeyAtlasData {
-  const cacheKey = `${layoutId}|${rotated180 ? 1 : 0}|${white ? 1 : 0}`;
+  const cacheKey = `${layoutId}|${rotated180 ? 1 : 0}|${white ? 1 : 0}|${tone??""}`;
   const cached = keyAtlasCache.get(cacheKey);
   if (cached) return cached;
 
@@ -377,7 +381,7 @@ function getKeycapAtlas(
 
     if (layoutId === 'macbook') {
       const finish = macbookFinishes[white ? 'white' : 'black'];
-      g.fillStyle = finish.top;
+      g.fillStyle = tone ? finishes[tone].cap : finish.top;
       g.fillRect(ox, oy, CELL, CELL);
       g.save();
       g.translate(ox + CELL / 2, oy + CELL / 2);
@@ -385,7 +389,7 @@ function getKeycapAtlas(
       // The square atlas tile stretches onto a rectangular cap; paint in cap space.
       const aspect = item.spec.uWidth / (item.spec.rowSpan ?? 1);
       g.scale(1 / aspect, 1);
-      paintMacBookLegend(g, item.spec, tile * aspect, tile, rotated180, finish.ink);
+      paintMacBookLegend(g, item.spec, tile * aspect, tile, rotated180, tone ? finishes[tone].ink : finish.ink);
       g.restore();
     } else if (item.label) {
       g.save();
@@ -794,6 +798,25 @@ export class KeyboardAndMouse3D {
   private topInstanced: THREE.InstancedMesh | null = null;
   private topTintAttr: THREE.InstancedBufferAttribute | null = null;
   private topTintArray: Float32Array | null = null;
+  private finish:Finish='citrus';
+  public setFinish(next:Finish) {
+    if(this.finish===next) return;
+    this.finish=next;
+    if(this.notebook) this.rebuildBoard(this.layoutId,this.orientation,this.whiteKeyboard,true);
+  }
+  private notebookRequested = false;
+  private notebookDeck: ReturnType<typeof buildNotebook> | null = null;
+  private readonly notebookPointer = new THREE.Vector2(0.5, 0.5);
+  private notebookScroll = 0;
+  private notebookPress = 0;
+  public notebook = false;
+
+  public setNotebookMode(open: boolean): void {
+    if (this.notebookRequested === open) return;
+    this.notebookRequested = open;
+    this.rebuildBoard(this.layoutId, this.orientation, this.whiteKeyboard);
+  }
+
   private boardDisposables: Array<{ dispose(): void }> = [];
 
   private layoutId: KeyboardLayoutId = '65';
@@ -992,14 +1015,14 @@ export class KeyboardAndMouse3D {
     this.mouseShape.rotation.y = -0.10;
     this.mouseGroup.add(this.mouseShape);
 
-    const MW = 0.165;
-    const MH = 0.098;
-    const ML = 0.228;
+    const MW = 0.149;
+    const MH = 0.070;
+    const ML = 0.251;
     const domeGeo = new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2);
     const q = domeGeo.attributes.position;
     const colors: number[] = [];
-    const topC = new THREE.Color('#f7f7f2');
-    const sideC = new THREE.Color('#cbc8be');
+    const topC = new THREE.Color('#ffffff');
+    const sideC = new THREE.Color('#d8dedc');
     const c = new THREE.Color();
     for (let i = 0; i < q.count; i++) {
       const x = q.getX(i);
@@ -1020,7 +1043,7 @@ export class KeyboardAndMouse3D {
 
     const baseSkirt = new THREE.Mesh(
       new THREE.CylinderGeometry(MW * 0.96, MW * 0.92, 0.018, 24),
-      new THREE.MeshBasicMaterial({ color: '#b7b5ac' }),
+      new THREE.MeshBasicMaterial({ color: '#bdb966' }),
     );
     baseSkirt.scale.set(1, 1, ML / MW);
     baseSkirt.position.y = 0.008;
@@ -1132,6 +1155,8 @@ export class KeyboardAndMouse3D {
     lblR.position.set(-MW * 0.42, onTop(-MW * 0.42, ML * 0.48) + 0.009, ML * 0.48);
     lblR.renderOrder = 8;
 
+    // Smooth glass top, no physical wheel or buttons. Keep click feedback.
+    seamsMesh.visible = wheel.visible = lblL.visible = lblR.visible = false;
     this.classicMouseRoot.add(
       mouseShadow,
       baseSkirt,
@@ -1874,7 +1899,7 @@ export class KeyboardAndMouse3D {
 
   private syncDeskVisibility(): void {
     this.boardGroup.visible = !this.gamepadActive;
-    this.mouseGroup.visible = !this.gamepadActive && !this.tabletActive;
+    this.mouseGroup.visible = !this.notebook && !this.gamepadActive && !this.tabletActive;
     this.tabletGroup.visible = !this.gamepadActive && this.tabletActive;
     this.gamepadGroup.visible = this.gamepadActive;
   }
@@ -2233,13 +2258,15 @@ export class KeyboardAndMouse3D {
     this.padDots.instanceMatrix.needsUpdate = true;
   }
 
-  public rebuildBoard(layoutId: KeyboardLayoutId, orientation: KeyboardOrientation, white = false): void {
+  public rebuildBoard(layoutId: KeyboardLayoutId, orientation: KeyboardOrientation, white = false, repaint = false): void {
     white = white && layoutId === 'macbook';
+    const notebook = white && this.notebookRequested;
     // Skip redundant rebuild if nothing changed and meshes already exist
     if (
       this.sideInstanced &&
       this.layoutId === layoutId &&
       this.orientation === orientation &&
+      !repaint && this.notebook === notebook &&
       this.whiteKeyboard === white
     ) {
       return;
@@ -2248,7 +2275,7 @@ export class KeyboardAndMouse3D {
     const orientationChanged = Boolean(this.sideInstanced) && this.orientation !== orientation;
     this.whiteKeyboard = white;
     const finish = macbookFinishes[white ? 'white' : 'black'];
-    this.macSideColor.set(white ? finish.side : '#18191c');
+    this.macSideColor.set(notebook ? finishes[this.finish].lid : white ? finish.side : '#18191c');
     this.layoutId = layoutId;
     this.orientation = orientation;
     if (orientationChanged) {
@@ -2271,7 +2298,13 @@ export class KeyboardAndMouse3D {
 
     const layout = getKeyboardLayout(layoutId);
     const mac = layoutId === 'macbook';
-    const isCatFacing = orientation === 'cat';
+    this.notebook = notebook;
+    this.notebookDeck = null;
+    this.notebookPress = this.notebookScroll = 0;
+    this.syncDeskVisibility();
+    const isCatFacing = !notebook && orientation === 'cat';
+    this.boardGroup.scale.setScalar(notebook ? .69 : 1);
+    this.boardGroup.rotation.set(notebook ? 0.085 : 0.06, notebook ? -0.98 : -0.042, 0);
 
     this.padGroup.quaternion.copy(this.boardGroup.quaternion);
     if (isCatFacing) this.padGroup.rotateY(Math.PI);
@@ -2340,10 +2373,15 @@ export class KeyboardAndMouse3D {
     const chassisMesh = new THREE.Mesh(chassisGeo, this.chassisMat);
     this.boardDisposables.push(chassisGeo);
     this.boardGroup.add(kbShadow, chassisMesh);
+    if (notebook) {
+      kbShadow.scale.y = 1.75;
+      kbShadow.position.z = .31;
+      this.notebookDeck = buildNotebook(this.boardGroup, W, D, this.boardDisposables, this.shadowTex, this.finish);
+    }
 
     // Single Texture Atlas + 2 InstancedMeshes for ALL keycaps (2 draw calls total!)
     const keyCount = layout.keys.length;
-    const atlas = getKeycapAtlas(layoutId, layout.keys, isCatFacing, white);
+    const atlas = getKeycapAtlas(layoutId, layout.keys, isCatFacing, white,notebook?this.finish:undefined);
 
     const chiclet = mac ? makeChicletGeometry() : null;
     if (chiclet) this.boardDisposables.push(chiclet.side);
@@ -2420,6 +2458,7 @@ export class KeyboardAndMouse3D {
         scaleY,
         scaleZ,
         down: false,
+        strike: 0,
         depth: 0,
         glow: 0,
       };
@@ -2528,6 +2567,7 @@ export class KeyboardAndMouse3D {
   public setKeyDown(id: string, down: boolean): void {
     const k = this.keys.get(id);
     if (!k) return;
+    if (this.notebook && down) k.strike = 0.08;
     if (k.down !== down) {
       k.down = down;
       this.activeKeys.add(k);
@@ -2568,6 +2608,14 @@ export class KeyboardAndMouse3D {
     const halfSpan = Math.max(0.4, this.boardWidth * 0.5 - 0.12);
     const minX = Math.max(-halfSpan, pawSide < 0 ? -1.10 : -0.42);
     const maxX = Math.min(halfSpan, pawSide < 0 ? -0.06 : 0.76);
+    if (this.notebook) {
+      // On the angled laptop the near paw works the front-left keys, and
+      // the far paw reaches over the centre. Leave a paw-width between them.
+      const x = pawSide < 0 ? clamp(k.x, -0.74, -0.40) : clamp(k.x, 0.06, 0.49);
+      const z = pawSide < 0 ? clamp(k.z + 0.18, 0.18, 0.34) : clamp(k.z, -0.22, 0.13);
+      return out.set(x, this.boardH + 0.127 + this.capH - k.depth, z)
+        .applyMatrix4(this.boardGroup.matrixWorld);
+    }
     const clampedX = clamp(k.x, minX, maxX);
     const clampedZ = Math.min(k.z, this.boardMaxPawZ);
     const wasClamped = Math.abs(clampedX - k.x) > 1e-4 || Math.abs(clampedZ - k.z) > 1e-4;
@@ -2607,6 +2655,7 @@ export class KeyboardAndMouse3D {
   public setMouseNormalized(nx: number, ny: number): void {
     const cx = clamp(nx, 0, 1);
     const cy = clamp(ny, 0, 1);
+    this.notebookPointer.set(cx, cy);
     if (this.pad.enabled) {
       this.pad.onPointerMove(cx, cy);
     }
@@ -2625,9 +2674,18 @@ export class KeyboardAndMouse3D {
 
   public pulseScrollWheel(delta = 0): void {
     this.wheelGlow = 1;
+    if (this.notebookDeck) this.notebookScroll = Math.sign(delta) * 0.095;
     if (this.pad.enabled && delta !== 0) {
       this.pad.onScroll(delta);
     }
+  }
+
+  public placeNotebookPaws(left: THREE.Vector3, right: THREE.Vector3): void {
+    this.notebookDeck?.placePaws(left, right);
+  }
+
+  public tapNotebookPad(): void {
+    if (this.notebookDeck) this.notebookPress = 1;
   }
 
   public mouseTopWorld(out = new THREE.Vector3()): THREE.Vector3 {
@@ -2636,6 +2694,17 @@ export class KeyboardAndMouse3D {
       this.tabletGroup.updateMatrixWorld(false);
       this.stylusGroup.updateMatrixWorld(false);
       return out.set(0, 0.165, 0).applyMatrix4(this.stylusGroup.matrixWorld);
+    }
+    if (this.notebookDeck) {
+      // Prefer real finger contacts when the optional native trackpad is active.
+      const point = this.pad.enabled ? this.pad.getTarget() : undefined;
+      const { x, y } = point && point.id >= 0 ? point : this.notebookPointer;
+      this.boardGroup.updateWorldMatrix(true, false);
+      return out.set(
+        (x - 0.5) * 0.68,
+        0.213 - 0.064 * this.notebookPress,
+        this.notebookDeck.padZ + clamp((y - 0.5) * 0.26 + this.notebookScroll, -0.145, 0.145),
+      ).applyMatrix4(this.boardGroup.matrixWorld);
     }
     this.mouseGroup.updateMatrixWorld(false);
     if (this.pad.enabled) {
@@ -2682,11 +2751,13 @@ export class KeyboardAndMouse3D {
       const kUpGlow = approach(6.5, dt);
 
       for (const k of this.activeKeys) {
-        const targetDepth = k.down ? Math.min(0.032, this.capH * 0.7) : 0;
-        k.depth += (targetDepth - k.depth) * (k.down ? kDownDepth : kUpDepth);
-        k.glow += ((k.down ? 1 : 0) - k.glow) * (k.down ? kDownGlow : kUpGlow);
+        const pressing = k.down || k.strike > 0;
+        k.strike = Math.max(0, k.strike - dt);
+        const targetDepth = pressing ? Math.min(0.032, this.capH * 0.7) : 0;
+        k.depth += (targetDepth - k.depth) * (pressing ? kDownDepth : kUpDepth);
+        k.glow += ((pressing ? 1 : 0) - k.glow) * (pressing ? kDownGlow : kUpGlow);
 
-        const settled = !k.down && k.depth < 0.00025 && k.glow < 0.002;
+        const settled = !pressing && k.depth < 0.00025 && k.glow < 0.002;
         if (settled) {
           k.depth = 0;
           k.glow = 0;
@@ -2722,6 +2793,11 @@ export class KeyboardAndMouse3D {
       this.privacyMat.opacity = privacyAlpha;
     }
 
+    if (this.notebookDeck) {
+      this.notebookScroll *= 1 - approach(9, dt);
+      const pressed = leftDown || rightDown || (this.pad.enabled && this.pad.pressed);
+      this.notebookPress = pressed ? 1 : this.notebookPress * (1 - approach(10, dt));
+    }
     this.mouseTarget.multiplyScalar(1 - approach(1.6, dt));
     this.mouseOffset.copy(this.mouseFollow.step(this.mouseTarget, dt));
     this.mouseGroup.position.copy(this.mouseHome);

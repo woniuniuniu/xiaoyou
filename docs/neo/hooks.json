@@ -1,0 +1,37 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 2,
+            "command": "/usr/bin/curl --silent --max-time 1 --noproxy '*' --output /dev/null --header 'Content-Type: application/json' --data '{\"kind\":\"status\",\"source\":\"Codex\",\"status\":\"thinking\",\"ts\":0,\"ttlMs\":40000}' http://127.0.0.1:27421/agent/event || true"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 2,
+            "command": "/usr/bin/curl --silent --max-time 1 --noproxy '*' --output /dev/null --header 'Content-Type: application/json' --data '{\"kind\":\"status\",\"source\":\"Codex\",\"status\":\"working\",\"ts\":0,\"ttlMs\":40000}' http://127.0.0.1:27421/agent/event || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 2,
+            "command": "/usr/bin/curl --silent --max-time 1 --noproxy '*' --output /dev/null --header 'Content-Type: application/json' --data '{\"kind\":\"status\",\"source\":\"Codex\",\"status\":\"done\",\"ts\":0,\"ttlMs\":6000}' http://127.0.0.1:27421/agent/event || true"
+          }
+        ]
+      }
+    ]
+  }
+}

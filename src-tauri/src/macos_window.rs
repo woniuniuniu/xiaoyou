@@ -102,6 +102,61 @@ fn run_on_main_sync<T: Send + 'static>(
     rx.recv_timeout(Duration::from_millis(500)).ok()
 }
 
+/// Put Apple's material behind the transparent WebView. Keep the WKWebView
+/// in its original parent so keyboard focus and native window drag still work.
+pub fn checklist_glass(window: WebviewWindow, enabled: bool, white_ink: bool) -> bool {
+    use objc2::{msg_send, rc::Retained, runtime::{AnyClass, NSObjectProtocol}};
+    use objc2_app_kit::{
+        NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua,
+        NSAutoresizingMaskOptions as Mask, NSGlassEffectViewStyle, NSView, NSWindowOrderingMode,
+    };
+    let app = window.app_handle().clone();
+    run_on_main_sync(&app, move |_| {
+        with_native_window(&window, |_, native| {
+            let Some(content) = native.contentView() else { return false };
+            // Dynamic lookup avoids a hard dependency on macOS 26.
+            let Some(class) = AnyClass::get(c"NSGlassEffectView") else { return false };
+            // Pair the native material with the selected foreground, even when
+            // the wallpaper and the system appearance have different luminance.
+            // SAFETY: Both AppKit constants predate NSGlassEffectView.
+            let name = unsafe { if white_ink { NSAppearanceNameDarkAqua } else { NSAppearanceNameAqua } };
+            let appearance = NSAppearance::appearanceNamed(name);
+            for view in content.subviews().iter() {
+                if view.isKindOfClass(class) {
+                    if enabled {
+                        view.setAppearance(appearance.as_deref());
+                    } else {
+                        view.removeFromSuperview();
+                    }
+                    return enabled;
+                }
+            }
+            if !enabled { return false; }
+            let menu = window.label() == "menu";
+            let pad = if menu { 4.0 } else { 9.0 };
+            let radius = if menu { 23.0 } else { 25.0 };
+            let size = content.bounds().size;
+            let frame = NSRect::new(NSPoint::new(pad, pad), NSSize::new(
+                (size.width - 2.0 * pad).max(1.0),
+                (size.height - 2.0 * pad).max(1.0),
+            ));
+            // SAFETY: NSGlassEffectView is an NSView subclass. Its +new returns
+            // an owned instance, and cornerRadius is a CGFloat on macOS.
+            let view: Retained<NSView> = unsafe { msg_send![class, new] };
+            unsafe {
+                let _: () = msg_send![&*view, setStyle: NSGlassEffectViewStyle::Regular];
+                let _: () = msg_send![&*view, setCornerRadius: radius];
+            }
+            view.setAppearance(appearance.as_deref());
+            view.setFrame(frame);
+            view.setAutoresizingMask(Mask::ViewWidthSizable | Mask::ViewHeightSizable);
+            content.addSubview_positioned_relativeTo(&view, NSWindowOrderingMode::Below, None);
+            true
+        }).unwrap_or(false)
+    }).unwrap_or(false)
+}
+
+
 fn screen_metrics_for_point(
     mtm: MainThreadMarker,
     px: f64,
@@ -393,7 +448,7 @@ fn collect_screen_rect_pairs(
         .collect()
 }
 
-const COMPANION_PET_LABELS: [&str; 2] = ["visit-guest", "aquarium"];
+const COMPANION_PET_LABELS: [&str; 3] = ["visit-guest", "aquarium", "desk"];
 
 fn apply_main_window_level_on_main(
     app: &AppHandle,
@@ -2052,7 +2107,7 @@ pub fn present_menu_window(
                         full,
                         visible,
                         crate::SIDE_MENU_LOGICAL_W,
-                        608.0,
+                        424.0,
                         10.0,
                     );
                     native.setFrame_display(

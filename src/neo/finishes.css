@@ -1,0 +1,21 @@
+.finishPicker { display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 4px }
+.finishPicker button { flex-direction:column; gap:6px; font-size:12px; font-weight:500; padding:4px 0 }
+.finishPicker i { display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:linear-gradient(130deg,var(--coat),var(--lid));box-shadow:inset 0 0 0 1px #0001 }
+.finishPicker button[aria-pressed=true] i { outline:1.5px solid currentColor;outline-offset:2px }
+.finishPicker svg { opacity:0;color:#242633; width:15px }
+.finishPicker [data-finish=indigo] svg { color:white }
+.finishPicker [aria-pressed=true] svg { opacity:1 }
+#credits { color:var(--muted);font-size:12px;font-weight:500;gap:4px;margin:auto;min-height:34px }
+#credits svg {width:13px}
+#credits:hover,.thanks button:hover {color:var(--ink)}
+.thanks { text-align:center;padding:4px 8px 12px;line-height:1.55;font-size:14px }
+.thanks h3 {font-size:30px;letter-spacing:-1px;margin:4px 0}
+.thanks b {font-weight:500}
+#sheet .thanks p {text-align:left;font-size:14px;line-height:1.65;margin:12px 0}
+.thanks button {margin:10px auto;font-weight:500;gap:3px}
+.thanks summary {cursor:pointer;color:var(--muted);font-size:13px}
+.thanks pre {white-space:pre-wrap;text-align:left;user-select:text;font:12px/1.55 system-ui}
+#big,#small { touch-action:none; -webkit-user-select:none }
+#foodSheet button:not(:disabled) .snack { cursor:grab }
+#foodSheet .carrying .snack { opacity:.25 }
+@media(max-height:600px) { #sheet:has(.finishPicker) #ok { display:none } }

@@ -1,4 +1,5 @@
 import './pet.css';
+import * as neo from './neo/companion';
 import { copyTextToClipboard as copyPlainTextToClipboard } from './clipboardText';
 import type { PadPoint } from './trackpad';
 import { syncDeskOptions } from './deskOptions';
@@ -254,6 +255,7 @@ type InputEvent =
   | { kind: 'privacyTyping' };
 
 interface WindowCursorInfo {
+  screen?: [number, number];
   relX: number;
   relY: number;
   insideWindow: boolean;
@@ -354,7 +356,7 @@ const ARROW_KEY_IDS = new Set(['up', 'down', 'left', 'right']);
 let settings: AppSettings = {
   x: null,
   y: null,
-  scale: 1,
+  scale: 0.74,
   opacity: 1,
   alwaysOnTop: true,
   yieldOnFullscreen: false,
@@ -371,14 +373,14 @@ let settings: AppSettings = {
   hudHotkey: 'Alt+Shift+H',
   autostart: false,
   autostartAdmin: false,
-  catBreed: 'black',
+  catBreed: 'neo-citrus',
   laoWuHandover: true,
   mcpEnabled: true,
-  mcpPort: 27420,
+  mcpPort: 27421,
   askBubbleEnabled: true,
   keyboardLayout: isMacPlatform() ? 'macbook' : '65',
   trackpadEnabled: false,
-  whiteKeyboard: false,
+  whiteKeyboard: true,
   keyboardOrientation: 'cat',
   privacyPasswordGuard: true,
   tailKeyMode: 'smart',
@@ -2039,6 +2041,7 @@ function syncTopInteractiveBannerState(): void {
 }
 
 function getActiveKnittingUnlockBubbleKind(): 'hat' | 'scarf' | null {
+  if (settings.catBreed === 'neo-citrus') return null;
   if (
     privacyActive ||
     treatModeActive ||
@@ -4969,7 +4972,7 @@ function isVisitSuppressingKnitting(): boolean {
 }
 
 function syncHostKnittingSuppressionForVisit(): void {
-  engine3d?.setKnittingSuppressed(isVisitSuppressingKnitting());
+  engine3d?.setKnittingSuppressed(true);
   syncSantaHatBubbleUI();
 }
 
@@ -7986,6 +7989,7 @@ function syncEngine3DState(): void {
   engine3d.setTrackpad(settings.trackpadEnabled === true);
   engine3d.onTrackpad(lastPadPoints);
   engine3d.setKeyboardConfig(kbLayout, kbOrient, settings.whiteKeyboard === true);
+  engine3d.setNotebookMode(neo.laptop);
   engine3d.setTailKeyConfig(tailMode, tailIds);
   engine3d.setPrivacyMode(privacyActive);
   engine3d.setCrownVisible(isGoldenCrownActive(), getActiveCrownVariant());
@@ -8407,7 +8411,7 @@ function activateRenderEngine(): void {
         engine3d.onNightLampReady = () => refreshNightLampOverlayAndHitRect();
         attachEngine3DAfterRender(engine3d);
         engine3d.setKnittingState(knittingPersisted);
-        engine3d.setKnittingSuppressed(isVisitSuppressingKnitting());
+        engine3d.setKnittingSuppressed(true);
         engine3d.onKnittingChange = (snap, reason) => {
           knittingPersisted = {
             enabled: snap.enabled,
@@ -10568,7 +10572,7 @@ async function bootstrap(): Promise<void> {
       e.stopPropagation();
       sliderDragging = false;
       updateScaleSliderVisual(1.0);
-      void applySettingsPatch({ scale: 1.0 });
+      void applySettingsPatch({ scale: 0.74 });
     });
   }
 
@@ -11015,7 +11019,7 @@ async function bootstrap(): Promise<void> {
   let resolveLinuxMouseUp: (() => void) | null = null;
   let lastCatTapAt = 0;
   let lastAgentMouseInputAt = 0;
-  let lastGlobalMouseMoveAt = 0;
+  let lastGlobalMouseMoveAt = -Infinity;
   let lastPointerClientX = -1;
   let lastPointerClientY = -1;
   let lastKbKeyHover = false;
@@ -11174,6 +11178,7 @@ async function bootstrap(): Promise<void> {
   // while `listen('kuro-input')` remains active for Windows, Linux, and fallback paths.
   const handleKuroInput = (p: InputEvent): void => {
     if (!p) return;
+    if (p.kind === 'keyDown' || p.kind === 'mouseDown') neo.userInput();
     switch (p.kind) {
       case 'keyDown': {
         if (!p.repeat && !privacyActive) {
@@ -11630,7 +11635,19 @@ async function bootstrap(): Promise<void> {
     catAudio.setDisplaySleeping(sleeping);
   });
 
+  await neo.connectPet({
+    cat: () => active3d ? engine3d : engine,
+    dragging: () => nativeDragActive || dragInFlight,
+    agentBusy: () => agentCompanion.getActiveSessionCount() > 0,
+    playing: () => teaserWandSnapshot.active || skillStageBridge.isStageActive(),
+    happy: () => triggerSkillPetReaction('happy'),
+    blocked: () => privacyActive || displaySleeping || pausedGuardActive || gameActive ||
+      fishingSnapshot.active || cafeModeActive || pianoModeActive || treatModeActive ||
+      tailPickerOpen || currentPeekEdge !== 'none' || isMultiplayerVisitBlockingSolo() ||
+      isNonCatBreedId(settings.catBreed),
+  });
   await listen<AgentCompanionEvent>('kuro-agent-event', (ev) => {
+    neo.userInput();
     companionDirector?.notifyAgentActivity(true);
     agentCompanion.handleEvent(ev.payload);
   });
@@ -12099,6 +12116,7 @@ async function bootstrap(): Promise<void> {
     const nearLocalGaze = Math.hypot(c.relX - 0.5, c.relY - 0.42) <= 0.9;
     const globalMouseSilent = performance.now() - lastGlobalMouseMoveAt > 1500;
     const needsWindowCursor =
+      (active3d && neo.laptop && !pausedGuardActive && !privacyActive && !displaySleeping) ||
       settings.eyeGazeMode === 'window' ||
       globalMouseSilent ||
       c.insideWindow ||
@@ -12110,8 +12128,13 @@ async function bootstrap(): Promise<void> {
       nearLocalGaze ||
       prevNearLocalGaze;
     if (needsWindowCursor && !fishingSnapshot.active && !cafeModeActive && !pianoModeActive) {
-      if (active3d && engine3d) engine3d.onWindowCursor(c.relX, c.relY, c.overCat);
-      else engine?.onWindowCursor(c.relX, c.relY, c.overCat);
+      if (active3d && engine3d) {
+        if (neo.laptop && c.screen && !pausedGuardActive && !privacyActive && !displaySleeping &&
+            !desktopVisit?.isSharedDeskActive()) {
+          engine3d.onGlobalMouseMove(...c.screen);
+        }
+        engine3d.onWindowCursor(c.relX, c.relY, c.overCat);
+      } else engine?.onWindowCursor(c.relX, c.relY, c.overCat);
     }
 
     prevInsideWindow = handledInside;
@@ -12271,6 +12294,12 @@ async function bootstrap(): Promise<void> {
     releaseVirtualKey(true);
     syncKeyboardHoverCursor(false);
     engine3d?.cancelHandover();
+    if (isMacPlatform() && neo.splitEnabled) {
+      dragInFlight = true;
+      try { await invoke('start_pet_drag'); }
+      finally { dragInFlight = false; }
+      return;
+    }
     dragInFlight = true;
     lastDragGlobalX = null;
     lastDragGlobalY = null;

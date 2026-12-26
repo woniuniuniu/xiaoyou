@@ -1,0 +1,19 @@
+/* Glow Sans SC, Normal width. See OFL.txt and scripts/build-neo-fonts.py. */
+@font-face {
+  font-family:"Yuzu UI"; font-style:normal; font-weight:400; font-display:swap;
+  src:url("./ui-400.woff2") format("woff2");
+}
+@font-face {
+  font-family:"Yuzu UI"; font-style:normal; font-weight:500; font-display:swap;
+  src:url("./ui-500.woff2") format("woff2");
+}
+@font-face {
+  font-family:"Yuzu UI"; font-style:normal; font-weight:600; font-display:swap;
+  src:url("./ui-600.woff2") format("woff2");
+}
+@font-face {
+  font-family:"Yuzu UI"; font-style:normal; font-weight:700; font-display:swap;
+  src:url("./ui-700.woff2") format("woff2");
+}
+
+:root { --yuzu-ui:"Yuzu UI",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif }

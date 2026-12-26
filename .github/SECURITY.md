@@ -1,3 +1,9 @@
+# 小柚社区分支
+
+小柚独立维护。以下是上游 KuroCat 保留的安全声明，适用于原作的官方渠道。小柚的发布由 [woniuniuniu/xiaoyou](https://github.com/woniuniuniu/xiaoyou) 负责。反馈小柚问题时，请勿公开密钥、个人数据或敏感复现细节。
+
+---
+
 # Security Policy & Official Distribution Channels
 
 ## Official Distribution Channels (ONLY Trusted Sources)

@@ -11,7 +11,9 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rollupOptions: {
       input: {
+        neo: path.resolve(__dirname, 'neo.html'),
         main: path.resolve(__dirname, 'index.html'),
+        desk: path.resolve(__dirname, 'desk.html'),
         menu: path.resolve(__dirname, 'menu.html'),
         wardrobe: path.resolve(__dirname, 'wardrobe.html'),
         obs: path.resolve(__dirname, 'obs.html'),

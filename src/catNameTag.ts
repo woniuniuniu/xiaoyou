@@ -26,6 +26,7 @@ export type CatNameTagMap = Record<string, CatNameTagEntry>;
 
 export const DEFAULT_CAT_TAG_NAMES: Record<string, string> = {
   black: 'Kuro',
+  'neo-citrus': '小柚',
   ragdoll: '朵朵',
   'orange-tabby': '大橘',
   calico: '花卷',
@@ -35,6 +36,7 @@ export const DEFAULT_CAT_TAG_NAMES: Record<string, string> = {
 
 export const DEFAULT_CAT_TAG_NAMES_EN: Record<string, string> = {
   black: 'Kuro',
+  'neo-citrus': 'Yuzu',
   ragdoll: 'Latte',
   'orange-tabby': 'Mango',
   calico: 'Mochi',

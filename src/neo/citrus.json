@@ -1,0 +1,16 @@
+{
+  "id": "neo-citrus", "name": "小柚", "emoji": "🍋", "builtin": true,
+  "furColor": "#fff8da", "furSecondaryColor": "#fffdf1", "pattern": "bicolor",
+  "maskColor": "#e2d662", "foreheadBridgeColor": "#fff9df", "flankColor": "#e6db74",
+  "bellyBibColor": "#fffdf3", "earOuterColor": "#dfd06a", "earInnerColor": "#ffa794",
+  "earTuftColor": "#fff4c0", "tailColor": "#e3d05e", "tailTipColor": "#fff9df",
+  "tailStyle": "plume", "tailFluffy": true, "tailStripes": true,
+  "faceShape": "yuumi", "headWidth": 1.03, "eyeColorTop": "#165345", "eyeColorBottom": "#71efce",
+  "pupilShape": "round", "pupilColor": "#172c26", "eyeCatchlight": true,
+  "eyeCatchlightStyle": "double", "eyeEyeliner": true, "eyeRimColor": "#4b4930",
+  "squintColor": "#48412c", "noseColor": "#d97967", "mouthColor": "#574428",
+  "blushAlways": true, "blushColor": "#ffa492", "blushScale": 0.82,
+  "whiskerColor": "rgba(109, 91, 51, .58)", "armColor": "#f8edb1", "pawColor": "#fffef3",
+  "outlineColor": "#756337", "pawOutlineColor": "#97854f", "legLineColor": "#ac9c59",
+  "accentColor": "#c8f28e", "accentSideColor": "#6bbb95"
+}

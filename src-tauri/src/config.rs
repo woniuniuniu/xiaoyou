@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn default_cat_breed() -> String {
-    "black".to_string()
+    "neo-citrus".to_string()
 }
 
 fn default_lao_wu_handover() -> bool {
@@ -250,11 +250,11 @@ fn hotkey_key_to_win_vk(key: &str) -> Option<u32> {
 }
 
 fn default_autostart() -> bool {
-    true
+    false
 }
 
 fn default_mcp_port() -> u16 {
-    27420
+    27421
 }
 
 fn default_obs_enabled() -> bool {
@@ -349,6 +349,7 @@ pub fn default_cat_tag_name_for_locale(cat_id: &str, locale: &str) -> &'static s
     if is_zh {
         match cat_id {
             "black" => "Kuro",
+            "neo-citrus" => "小柚",
             "ragdoll" => "朵朵",
             "orange-tabby" => "大橘",
             "calico" => "花卷",
@@ -359,6 +360,7 @@ pub fn default_cat_tag_name_for_locale(cat_id: &str, locale: &str) -> &'static s
     } else {
         match cat_id {
             "black" => "Kuro",
+            "neo-citrus" => "Yuzu",
             "ragdoll" => "Latte",
             "orange-tabby" => "Mango",
             "calico" => "Mochi",
@@ -787,7 +789,7 @@ impl Default for AppSettings {
             display_id: None,
             #[cfg(windows)]
             windows_display_id: None,
-            scale: 1.0,
+            scale: 0.74,
             opacity: default_opacity(),
             always_on_top: true,
             yield_on_fullscreen: false,
@@ -811,7 +813,7 @@ impl Default for AppSettings {
             ask_bubble_enabled: default_ask_bubble_enabled(),
             keyboard_layout: default_keyboard_layout(),
             trackpad_enabled: false,
-            white_keyboard: false,
+            white_keyboard: true,
             keyboard_orientation: default_keyboard_orientation(),
             privacy_password_guard: default_privacy_password_guard(),
             tail_key_mode: default_tail_key_mode(),
@@ -868,7 +870,7 @@ pub fn dev_profile_suffix() -> Option<String> {
 pub fn app_data_dir() -> PathBuf {
     let folder = match dev_profile_suffix() {
         Some(profile) => format!("kuro-cat-pet-profile-{profile}"),
-        None => "kuro-cat-pet".to_string(),
+        None => "kuro-cat-pet-neo".to_string(),
     };
     #[cfg(windows)]
     {
@@ -1176,7 +1178,7 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
 pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
     let home = std::env::var("HOME").map_err(|e| e.to_string())?;
     let agents_dir = PathBuf::from(home).join("Library").join("LaunchAgents");
-    let plist_path = agents_dir.join("com.kurocat.pet.plist");
+    let plist_path = agents_dir.join("org.woniu.citrus.plist");
 
     if enabled {
         fs::create_dir_all(&agents_dir).map_err(|e| e.to_string())?;
@@ -1190,7 +1192,7 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.kurocat.pet</string>
+    <string>org.woniu.citrus</string>
     <key>ProgramArguments</key>
     <array>
         <string>{}</string>

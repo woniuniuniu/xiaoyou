@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "KuroCat",
+  "productName": "小柚",
   "version": "5.2.7",
-  "identifier": "com.kurocat.pet",
+  "identifier": "org.woniu.citrus",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -14,8 +14,28 @@
     "withGlobalTauri": false,
     "windows": [
       {
+        "label": "snack", "title": "小柚 · 零食", "url": "desk.html?snack",
+        "width": 58, "height": 58, "focus": false, "focusable": false, "visible": false,
+        "transparent": true, "decorations": false, "shadow": false, "alwaysOnTop": true,
+        "resizable": false, "skipTaskbar": true
+      },
+      {
+        "label": "desk", "title": "小柚 · MacBook Neo", "url": "desk.html",
+        "width": 300, "height": 320, "focus": false, "visible": false,
+        "transparent": true, "decorations": false, "shadow": false,
+        "resizable": false, "skipTaskbar": true, "acceptFirstMouse": true
+      },
+      {
+        "label": "neo", "title": "小柚", "url": "neo.html",
+        "width": 354, "height": 520, "x": 18, "y": 48,
+        "minWidth": 306, "minHeight": 358, "maximizable": false,
+        "resizable": true, "decorations": false, "transparent": true,
+        "shadow": false, "skipTaskbar": true, "focus": false, "visible": false,
+        "acceptFirstMouse": true
+      },
+      {
         "label": "main",
-        "title": "KuroCat",
+        "title": "小柚",
         "width": 420,
         "height": 440,
         "resizable": false,
@@ -36,14 +56,15 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "KuroCat",
+    "publisher": "小柚",
+    "resources": {"../LICENSE":"KuroCat-LICENSE.txt", "../src/neo/fonts/OFL.txt":"GlowSans-OFL.txt", "../src/assets/dafeiyu/LICENSE-MIT.txt":"dafeiyu-LICENSE.txt", "../src/assets/audio/piano/ATTRIBUTION.txt":"piano-ATTRIBUTION.txt"},
     "copyright": "Copyright (c) 2026 Kevin Hao (KuroCat Contributors). MIT License.",
     "shortDescription": "Minimalist desktop cat typing & mouse companion",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
-      "icons/icon.icns",
+      "icons/neo.icns",
       "icons/icon.ico"
     ],
     "windows": {

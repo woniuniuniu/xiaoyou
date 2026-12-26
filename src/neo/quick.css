@@ -1,0 +1,111 @@
+@import "./glass.css";
+@import "./fonts/ui.css";
+
+.yuzu-quick {
+  --ink:#18181c; --muted:#66666f; --accent:#1868f5; --line:#1a182816;
+  --paper:#fff; --veil:#f3f3f6fa; --hover:#1919230c; --track:#d8d8dd;
+  position:fixed; z-index:10000; width:288px; max-height:calc(100vh - 12px); overflow:auto;
+  border-radius:23px; border:1px solid #fff; box-sizing:border-box;
+  box-shadow:0 14px 40px #16162225,0 1px 5px #16162216;
+  background:radial-gradient(ellipse at 96% 0,#ceecff7d,transparent 42%),linear-gradient(145deg,#fffffbee,#f8f8ffe8);
+  -webkit-backdrop-filter:blur(30px); backdrop-filter:blur(30px);
+  user-select:none; -webkit-user-select:none; color:var(--ink);
+  font:400 13.5px/1.4 var(--yuzu-ui); font-synthesis:none;
+  -webkit-font-smoothing:antialiased; padding:14px;
+  scrollbar-width:none; color-scheme:light;
+}
+.yuzu-quick[hidden],body.neo-simple #context-menu { display:none!important }
+.yuzu-quick.native { top:3px; left:4px; width:calc(100% - 8px); max-height:calc(100vh - 6px); box-shadow:0 1px 4px #101a1526 }
+.yuzu-quick * { box-sizing:border-box }
+.yuzu-quick button,.yuzu-quick label,.yuzu-quick .y-title,.yuzu-quick .y-size>div {
+  display:flex; align-items:center; margin:0; color:inherit; font:inherit; gap:10px;
+}
+.yuzu-quick button,.yuzu-quick input { appearance:none; -webkit-appearance:none; background:none; padding:0; margin:0; border:0; cursor:pointer; outline-offset:2px }
+.yuzu-quick button { border-radius:11px; justify-content:center; transition:box-shadow .16s,transform .16s }
+.yuzu-quick button:hover { background:var(--hover) }
+.yuzu-quick button:active { transform:scale(.96) }
+.yuzu-quick svg { display:block; color:var(--muted); width:17px; height:17px; flex-shrink:0 }
+.yuzu-quick .y-title { padding:0 2px 12px; gap:11px }
+.yuzu-quick .y-portrait { display:grid; place-items:center; width:43px; height:43px; border-radius:50%; background:#e7ecff }
+.yuzu-quick .y-portrait svg { width:39px; height:35px; transition:transform .35s cubic-bezier(.23,1.5,.41,1) }
+.yuzu-quick .y-title:hover .mochi { transform:rotate(-10deg) }
+.yuzu-quick strong { font-size:18px; line-height:24px; letter-spacing:-.15px; font-weight:600 }
+.yuzu-quick small { display:block; font:500 11.5px/16px var(--yuzu-ui); color:var(--muted); margin:2px 0 0 }
+.yuzu-quick .y-close { margin-left:auto; width:27px; height:27px; border-radius:50%; background:transparent }
+.yuzu-quick .y-typing { margin-left:auto; width:32px; height:30px }
+.yuzu-quick .y-typing svg { width:21px; height:21px; color:var(--ink) }
+.yuzu-quick .y-typing + .y-close { margin-left:0 }
+.yuzu-quick .y-close svg { width:15px; color:inherit }
+.yuzu-quick .y-shortcuts { display:flex; gap:9px; margin-bottom:11px }
+.yuzu-quick .y-shortcuts button {
+  flex:1; height:43px; gap:7px; background:#e2f771; border-radius:13px; color:#191922;
+  font-weight:500; font-size:14px
+}
+.yuzu-quick .y-shortcuts button+button { background:#dfc1f6 }
+.yuzu-quick .y-shortcuts svg { color:inherit; width:18px; height:18px }
+.yuzu-quick .y-shortcuts button:hover { box-shadow:inset 0 0 0 40px #fff3 }
+.yuzu-quick .y-block { padding:1px 7px; background:transparent; border-radius:0 }
+.yuzu-quick .y-size { padding:7px 7px 9px; margin-bottom:2px; border-bottom:1px solid var(--line) }
+.yuzu-quick .y-size button { margin-left:auto; color:var(--ink); font:500 13px/18px var(--yuzu-ui); font-variant-numeric:tabular-nums }
+.yuzu-quick input[type=range] { display:block; height:22px; margin-top:5px; width:100%; background:linear-gradient(to right,var(--accent) var(--pct),var(--track) var(--pct)) center/100% 4px no-repeat; border-radius:10px }
+.yuzu-quick input[type=range]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:16px; height:16px; background:white; box-shadow:0 0 1px #152e2a5c,0 1px 4px #152e2a46; border-radius:50% }
+.yuzu-quick label { cursor:pointer; height:41px }
+.yuzu-quick label+label { border-top:1px solid var(--line) }
+.yuzu-quick input[role=switch] { margin-left:auto; width:31px; height:19px; border-radius:12px; background:var(--track); padding:2px }
+.yuzu-quick input[role=switch]::after { content:""; display:block; width:15px; height:15px; border-radius:50%; background:white; box-shadow:0 1px 3px #17221533; transition:transform .2s }
+.yuzu-quick input:checked { background:#34c759 }
+.yuzu-quick input:checked::after { transform:translateX(12px) }
+.yuzu-quick .y-bottom { display:flex; margin:10px 0 -4px; gap:8px }
+.yuzu-quick .y-bottom button { padding:0 12px; height:34px }
+.yuzu-quick .y-bottom button:first-child { flex:1; padding-left:7px; justify-content:flex-start }
+.yuzu-quick .y-bottom svg:last-child:not(:only-child) { margin-left:auto; width:13px }
+.yuzu-quick .y-bottom button:last-child:hover svg { color:#c4513e }
+#context-menu .y-back { border:none; border-radius:9px; background:#ffffff14; color:#f3f3f4; padding:5px 9px; cursor:pointer; font:500 12px/17px var(--yuzu-ui); white-space:nowrap }
+#context-menu .y-back:hover { background:#ffffff26 }
+#context-menu:has(.y-back) { border-radius:20px; padding:12px; background:#222227fa; font-family:var(--yuzu-ui) }
+#context-menu:has(.y-back) :is(.menu-tab-btn,.breed-pill,.kb-pill).active {
+  background:#e2f771; border-color:transparent; color:#25371f; box-shadow:none;
+}
+#context-menu:has(.y-back) .menu-header { color:#f9f9fd!important; font-weight:600 }
+#context-menu:has(.y-back) .breed-pill { border-radius:9px; font-weight:500 }
+#context-menu:has(.y-back) .menu-tab-btn { font-size:12px }
+
+@media(prefers-reduced-motion:no-preference) {
+  .yuzu-quick:not([hidden]) { animation:y-open .29s cubic-bezier(.23,1.16,.42,1) }
+  .yuzu-quick:not([hidden]) .y-block { animation:y-show .32s .045s backwards }
+  @keyframes y-open { from { opacity:0; scale:.95; translate:0 5px } }
+  @keyframes y-show { from { opacity:0; translate:0 6px } }
+}
+@media(prefers-reduced-motion:reduce) { .yuzu-quick *, .yuzu-quick *::before { transition:none!important } }
+
+
+.yuzu-quick .y-close:hover { background:var(--hover) }
+.yuzu-quick .y-shortcuts svg { transition:transform .42s cubic-bezier(.27,1.5,.39,1) }
+.yuzu-quick .y-shortcuts button:hover svg { transform:rotate(28deg) scale(1.14) }
+.yuzu-quick .y-shortcuts button+button:hover svg { transform:rotate(-17deg) scale(1.14) }
+.yuzu-quick .y-bottom { margin-top:5px; border-top:1px solid var(--line); padding-top:5px }
+.yuzu-quick .y-size svg { color:#4963ed }
+.yuzu-quick .y-auto svg { color:#009a75 }
+.yuzu-quick .y-alwaysOnTop svg { color:#f1623c }
+.yuzu-quick .y-showKeyBubbles svg { color:#3669e9 }
+.yuzu-quick .y-soundEnabled svg { color:#8f5ed8 }
+.yuzu-quick input[role=switch] { transition:background-color .2s }
+
+:root[data-theme=dark] .yuzu-quick {
+  color-scheme:dark; --ink:#f2f4ff; --muted:#bbc0d1; --line:#ffffff21; --track:#545767;
+  --hover:#ffffff14; --accent:#8da8fe; border-color:#ffffff25;
+  background:linear-gradient(145deg,#242838f7,#191b22fa);
+}
+:root[data-theme=dark] .yuzu-quick .y-shortcuts button { background:#dbef89 }
+:root[data-theme=dark] .yuzu-quick .y-shortcuts button+button { background:#d7befa }
+:root[data-theme=dark] .yuzu-quick .y-block svg { filter:brightness(1.45) }
+:root[data-theme=glass] .yuzu-quick :is(.y-portrait,.y-shortcuts button) {
+  background:var(--pool); color:var(--ink); box-shadow:var(--rim);
+}
+:root[data-theme=glass] .yuzu-quick :is(.y-block,.y-bottom,.y-title) svg { color:var(--ink) }
+:root[data-theme=glass] .yuzu-quick input[type=range]::-webkit-slider-thumb { background:var(--ink); box-shadow:none }
+:root[data-theme=glass] .yuzu-quick input[role=switch] { background:var(--track); box-shadow:var(--rim) }
+:root[data-theme=glass] .yuzu-quick input[role=switch]::after { background:var(--ink); box-shadow:none }
+:root[data-theme=glass] .yuzu-quick input:checked { background:var(--ink) }
+:root[data-theme=glass] .yuzu-quick input:checked::after { background:var(--opposite) }
+:root[data-theme=glass] .yuzu-quick button:hover { background:var(--hover) }

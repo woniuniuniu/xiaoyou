@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="mochi" viewBox="-11 -15 134 134"><rect x="-11" y="-15" rx="38" width="134" height="134" fill="#f4df70"/><g  aria-hidden="true"><g class="cat-lines">
+  <path fill="#fffefa" d="M9 63C8 51 11 45 14 40L16 14Q17 7 24 11L42 23Q55 19 69 23L88 11Q95 8 95 16L97 41C109 58 106 78 90 84Q57 98 24 85Q10 80 9 63Z"/>
+  <path fill="#ffc953" d="M69 23L88 11Q95 8 95 16L97 41Q80 44 69 23Z"/>
+  <path fill="#ffc953" d="M14 40L16 14Q17 7 24 11L42 23Q33 39 14 40Z"/>
+  <path fill="#fe9470" d="M20 28L21 17 30 23ZM81 23L90 17 91 29Z"/>
+  <path fill="#26342a" d="M56 24Q52 8 71 7Q71 22 56 24"/>
+  <path fill="#89bf2e" d="M56 24Q39 26 40 12Q55 12 56 24"/>
+  <g class="poppy">
+    <g class="blink"><g fill="#1f2026"><ellipse cx="34" cy="53" rx="4.6" ry="6.8"/><ellipse cx="77" cy="53" rx="4.6" ry="6.8"/></g>
+    </g>
+    <path fill="#202027" d="M52 56Q55 55 59 56L56 59H55Z"/>
+    <path stroke="#202027" stroke-width="1.85" fill="none" stroke-linecap="round" d="M49 60Q52 64 55.5 59Q59 64 62 60"/>
+    <g fill="#ffac8b"><ellipse cx="24" cy="62" rx="6" ry="3"/><ellipse cx="87" cy="62" rx="6" ry="3"/></g>
+  </g></g></g></svg>

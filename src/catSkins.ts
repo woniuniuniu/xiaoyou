@@ -1,3 +1,6 @@
+import citrus from './neo/citrus.json';
+export const citrusCat = citrus as CatSkinConfig;
+
 export interface CatSpot {
   part: 'head' | 'body' | 'leftArm' | 'rightArm';
   x: number;
@@ -446,6 +449,7 @@ export function supportsAnyPlazaAccessories(breedId: string | null | undefined):
 }
 
 export const DEFAULT_BUILTIN_CATS: CatSkinConfig[] = [
+  citrusCat,
   {
     id: 'black',
     name: '小黑猫',
