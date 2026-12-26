@@ -587,7 +587,7 @@ pub fn normalize_language(raw: &str) -> String {
 pub fn default_keyboard_layout() -> String {
     if cfg!(feature = "layout-108") {
         "108".to_string()
-    } else if cfg!(target_os = "macos") {
+    } else if cfg!(any(windows, target_os = "macos")) {
         "macbook".to_string()
     } else {
         "65".to_string()
@@ -1030,8 +1030,8 @@ fn clear_or_approve_startup_approved_subkey(subkey_name: &str, enabled: bool) {
     }
 
     let subkey = to_wide(subkey_name);
-    let value_name = to_wide("KuroCat");
-    let legacy_value_name = to_wide("KuroCatPet");
+    let value_name = to_wide("Xiaoyou");
+    let legacy_value_name = to_wide("XiaoyouPet");
 
     unsafe {
         let mut hkey: HKEY = std::ptr::null_mut();
@@ -1082,8 +1082,8 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
     }
 
     let subkey = to_wide("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-    let value_name = to_wide("KuroCat");
-    let legacy_value_name = to_wide("KuroCatPet");
+    let value_name = to_wide("Xiaoyou");
+    let legacy_value_name = to_wide("XiaoyouPet");
 
     let result = unsafe {
         let mut hkey: HKEY = std::ptr::null_mut();
@@ -1268,13 +1268,13 @@ pub fn create_desktop_shortcut() -> Result<String, String> {
 
     let script = format!(
         "$desktop = [Environment]::GetFolderPath('Desktop'); \
-         $lnk = Join-Path $desktop 'KuroCat.lnk'; \
+         $lnk = Join-Path $desktop 'Xiaoyou.lnk'; \
          $ws = New-Object -ComObject WScript.Shell; \
          $s = $ws.CreateShortcut($lnk); \
          $s.TargetPath = '{exe}'; \
          $s.WorkingDirectory = '{wd}'; \
          $s.IconLocation = '{exe},0'; \
-         $s.Description = 'KuroCat Desktop Companion'; \
+         $s.Description = 'Xiaoyou Desktop Companion'; \
          $s.Save(); \
          Write-Output $lnk",
         exe = exe_str,
@@ -1718,7 +1718,7 @@ mod tests {
     fn default_keyboard_layout_uses_macbook_on_macos() {
         let expected = if cfg!(feature = "layout-108") {
             "108"
-        } else if cfg!(target_os = "macos") {
+        } else if cfg!(any(windows, target_os = "macos")) {
             "macbook"
         } else {
             "65"

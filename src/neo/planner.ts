@@ -33,9 +33,10 @@ export function planner(sheet:HTMLDialogElement, dialog:Dialog, changed:()=>void
     dialog('任务整理',`<form id="planner">
       <div class="methods" role="group" aria-label="整理方式">
         ${(['local','deepseek','codex'] as const).map(p=>`<button type="button" data-mode="${p}"
-          ${p === 'deepseek' && !mac || p === 'codex' && !enabled ? 'disabled' : ''}>${names[p]}</button>`).join('')}
+          ${p === 'deepseek' && !mac || p === 'codex' && !mac ? 'disabled' : ''}>${names[p]}</button>`).join('')}
       </div>
       <div class="planBody"></div>
+      ${enabled && /Win/.test(navigator.platform) ? '<p>Windows 测试版使用本地任务整理，暂不支持 DeepSeek 和 Codex。</p>' : ''}
       <div class="planNotice" role="status"></div>
       <button class="save" id="usePlan"></button>
     </form>`);

@@ -1,13 +1,13 @@
 //! Windows Task Scheduler (native COM `ITaskService`) elevated autostart + mutual-exclusion policy.
 //!
 //! Architecture:
-//! - Standard autostart uses `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\KuroCat` (no UAC).
-//! - Elevated autostart uses Task Scheduler `\KuroCat\AutoStartAdmin` (`LogonTrigger` + `HighestAvailable`).
-//!   Users only approve UAC once when enabling/disabling (or 0 times if KuroCat is already elevated);
-//!   every subsequent Windows logon launches KuroCat silently with Administrator privileges.
+//! - Standard autostart uses `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Xiaoyou` (no UAC).
+//! - Elevated autostart uses Task Scheduler `\Xiaoyou\AutoStartAdmin` (`LogonTrigger` + `HighestAvailable`).
+//!   Users only approve UAC once when enabling/disabling (or 0 times if Xiaoyou is already elevated);
+//!   every subsequent Windows logon launches Xiaoyou silently with Administrator privileges.
 //! - The two channels are strictly mutually exclusive so Windows never double-launches normal + admin copies.
 
-pub const ADMIN_TASK_FOLDER_NAME: &str = "KuroCat";
+pub const ADMIN_TASK_FOLDER_NAME: &str = "Xiaoyou";
 pub const ADMIN_TASK_NAME: &str = "AutoStartAdmin";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -153,7 +153,7 @@ pub fn xml_unescape(raw: &str) -> String {
 
 /// Builds Task Scheduler 1.2 XML for silent, elevated logon startup:
 /// - `HighestAvailable` + `InteractiveToken` bound to the interactive user SID (zero UAC at logon)
-/// - `Delay = PT3S` so Explorer & system tray are ready before KuroCat registers its tray icon
+/// - `Delay = PT3S` so Explorer & system tray are ready before Xiaoyou registers its tray icon
 /// - `DisallowStartIfOnBatteries = false` & `StopIfGoingOnBatteries = false` (laptop safe)
 /// - `ExecutionTimeLimit = PT0S` (never killed after 72 hours)
 /// - `MultipleInstancesPolicy = IgnoreNew`
@@ -171,8 +171,8 @@ pub fn build_admin_autostart_task_xml(exe_path: &str, working_dir: &str, user_id
         "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n\
 <Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n\
   <RegistrationInfo>\r\n\
-    <Author>KuroCat</Author>\r\n\
-    <Description>KuroCat desktop companion elevated autostart</Description>\r\n\
+    <Author>Xiaoyou</Author>\r\n\
+    <Description>Xiaoyou desktop companion elevated autostart</Description>\r\n\
   </RegistrationInfo>\r\n\
   <Triggers>\r\n\
     <LogonTrigger>\r\n\
@@ -538,7 +538,7 @@ mod win_impl {
 
     fn query_startup_approved_disabled_in(subkey_name: &str) -> bool {
         let subkey = to_wide(OsStr::new(subkey_name));
-        let value_name = to_wide(OsStr::new("KuroCat"));
+        let value_name = to_wide(OsStr::new("Xiaoyou"));
         unsafe {
             let mut hkey: HKEY = std::ptr::null_mut();
             if RegOpenKeyExW(
@@ -579,12 +579,12 @@ mod win_impl {
         }
     }
 
-    /// Queries the existing `HKCU\...\Run\KuroCat` string value AND cross-checks
+    /// Queries the existing `HKCU\...\Run\Xiaoyou` string value AND cross-checks
     /// Windows 10/11 `Explorer\StartupApproved\Run` so Task Manager / Settings disables
     /// are honestly detected instead of misleadingly showing autostart as enabled (#282).
     pub fn query_windows_run_autostart() -> WindowsRunQuery {
         let subkey = to_wide(OsStr::new("Software\\Microsoft\\Windows\\CurrentVersion\\Run"));
-        let value_name = to_wide(OsStr::new("KuroCat"));
+        let value_name = to_wide(OsStr::new("Xiaoyou"));
         let raw_path = unsafe {
             let mut hkey: HKEY = std::ptr::null_mut();
             if RegOpenKeyExW(
@@ -704,7 +704,7 @@ mod win_impl {
         false
     }
 
-    /// Registers `\KuroCat\AutoStartAdmin` directly using the current elevated token.
+    /// Registers `\Xiaoyou\AutoStartAdmin` directly using the current elevated token.
     pub fn register_admin_autostart_task_direct(user_sid: Option<&str>) -> Result<(), String> {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let exe_str = exe.to_string_lossy().to_string();
@@ -749,7 +749,7 @@ mod win_impl {
         Ok(())
     }
 
-    /// Deletes `\KuroCat\AutoStartAdmin` (and best-effort removes empty `\KuroCat` folder).
+    /// Deletes `\Xiaoyou\AutoStartAdmin` (and best-effort removes empty `\Xiaoyou` folder).
     pub fn delete_admin_autostart_task_direct() -> Result<(), String> {
         let _com = init_com_sta();
         let (_service, root) = connect_task_service().map_err(|e| e.to_string())?;
@@ -774,7 +774,7 @@ mod win_impl {
         Ok(())
     }
 
-    /// Runs a short-lived elevated helper (`KuroCat.exe --admin-autostart enable|disable`) via UAC.
+    /// Runs a short-lived elevated helper (`Xiaoyou.exe --admin-autostart enable|disable`) via UAC.
     fn run_elevated_autostart_helper(enable: bool) -> Result<(), AutostartApplyError> {
         let exe = std::env::current_exe().map_err(|e| AutostartApplyError::failed(e.to_string()))?;
         let _com = init_com_sta();
@@ -963,12 +963,12 @@ mod tests {
     #[test]
     fn parses_admin_autostart_cli_args_safely() {
         assert_eq!(
-            parse_admin_autostart_cli_action(["KuroCat.exe", "--admin-autostart", "enable"]),
+            parse_admin_autostart_cli_action(["Xiaoyou.exe", "--admin-autostart", "enable"]),
             Some(AdminAutostartCliAction::Enable { user_sid: None })
         );
         assert_eq!(
             parse_admin_autostart_cli_action([
-                "KuroCat.exe",
+                "Xiaoyou.exe",
                 "--admin-autostart",
                 "enable",
                 "--user-sid",
@@ -981,7 +981,7 @@ mod tests {
         // Invalid SID must be ignored rather than injected into XML
         assert_eq!(
             parse_admin_autostart_cli_action([
-                "KuroCat.exe",
+                "Xiaoyou.exe",
                 "--admin-autostart",
                 "enable",
                 "--user-sid",
@@ -990,19 +990,19 @@ mod tests {
             Some(AdminAutostartCliAction::Enable { user_sid: None })
         );
         assert_eq!(
-            parse_admin_autostart_cli_action(["KuroCat.exe", "--admin-autostart", "disable"]),
+            parse_admin_autostart_cli_action(["Xiaoyou.exe", "--admin-autostart", "disable"]),
             Some(AdminAutostartCliAction::Disable)
         );
         assert_eq!(
-            parse_admin_autostart_cli_action(["KuroCat.exe", "--admin-autostart", "bogus"]),
+            parse_admin_autostart_cli_action(["Xiaoyou.exe", "--admin-autostart", "bogus"]),
             None
         );
-        assert_eq!(parse_admin_autostart_cli_action(["KuroCat.exe"]), None);
+        assert_eq!(parse_admin_autostart_cli_action(["Xiaoyou.exe"]), None);
     }
 
     #[test]
     fn builds_safe_task_xml_with_laptop_and_unlimited_runtime_flags() {
-        let exe = r"D:\My Apps & Cats\小黑猫\KuroCat.exe";
+        let exe = r"D:\My Apps & Cats\小黑猫\Xiaoyou.exe";
         let dir = r"D:\My Apps & Cats\小黑猫";
         let sid = "S-1-5-21-111-222-333-1001";
         let xml = build_admin_autostart_task_xml(exe, dir, sid);
@@ -1039,8 +1039,8 @@ mod tests {
 
         // Task Scheduler XML <Settings><Enabled> and <LogonTrigger><Enabled>
         let enabled_xml = build_admin_autostart_task_xml(
-            r"C:\KuroCat\KuroCat.exe",
-            r"C:\KuroCat",
+            r"C:\Xiaoyou\Xiaoyou.exe",
+            r"C:\Xiaoyou",
             "S-1-5-21-1-2-3-1001",
         );
         assert!(is_task_xml_enabled(&enabled_xml));
@@ -1060,8 +1060,8 @@ mod tests {
 
     #[test]
     fn reconciles_autostart_channels_and_detects_moved_exe() {
-        let exe = r"D:\Tools\KuroCat.exe";
-        let old = r"C:\Downloads\KuroCat.exe";
+        let exe = r"D:\Tools\Xiaoyou.exe";
+        let old = r"C:\Downloads\Xiaoyou.exe";
 
         // Admin task present + stale path + stray HKCU\Run entry -> heal both when elevated
         let (a, adm, fix_run, fix_task) = reconcile_windows_autostart_state(

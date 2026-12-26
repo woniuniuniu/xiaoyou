@@ -176,7 +176,7 @@ pub fn split_enabled() -> bool {
 #[tauri::command]
 pub fn neo_detach_enabled(enabled: bool) {
     SPLIT.store(
-        enabled && cfg!(target_os = "macos"),
+        enabled && cfg!(any(windows, target_os = "macos")),
         std::sync::atomic::Ordering::Release,
     );
 }
@@ -237,6 +237,14 @@ pub fn track_drag(app: &tauri::AppHandle, start: (f64, f64), hit: Option<(f64, f
 
 #[tauri::command]
 pub async fn neo_drag_desk(app: tauri::AppHandle) {
+    #[cfg(windows)]
+    if split_enabled() {
+        let _ = tauri::async_runtime::spawn_blocking(move || {
+            if let Some(start) = windows_cursor() {
+                track_windows_drag(&app, start, None);
+            }
+        }).await;
+    }
     #[cfg(target_os = "macos")]
     if split_enabled() {
         let _ = tauri::async_runtime::spawn_blocking(move || {
@@ -246,4 +254,31 @@ pub async fn neo_drag_desk(app: tauri::AppHandle) {
         })
         .await;
     }
+}
+
+#[cfg(windows)]
+fn windows_cursor() -> Option<(i32, i32)> {
+    use windows_sys::Win32::{Foundation::POINT, UI::WindowsAndMessaging::GetCursorPos};
+    let mut p = POINT { x: 0, y: 0 };
+    (unsafe { GetCursorPos(&mut p) } != 0).then_some((p.x,p.y))
+}
+
+// Dock expects logical deltas and applies the starting monitor scale itself.
+#[cfg(windows)]
+pub fn track_windows_drag(app: &tauri::AppHandle, start: (i32,i32), hit: Option<(f64,f64)>) {
+    use tauri::Manager;
+    let Some(win) = app.get_webview_window("main") else { return; };
+    let scale = win.scale_factor().unwrap_or(1.0).max(0.5);
+    let send = |step: u8, x: f64, y: f64| app.emit_to("main", "neo-drag", (step, x, y));
+    let (kind,x,y) = hit.map(|(x,y)| (0,x,y)).unwrap_or((3,0.,0.));
+    if send(kind,x,y).is_err() { return; }
+    let mut last = start;
+    let offset = |step, p:(i32,i32)| send(step, (p.0-start.0) as f64/scale, (p.1-start.1) as f64/scale);
+    while crate::input_hook::win_async_primary_button_down() {
+        let Some(p) = windows_cursor() else { break; };
+        if last != p && offset(1,p).is_err() { break; }
+        last = p;
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let _ = offset(2,windows_cursor().unwrap_or(last));
 }

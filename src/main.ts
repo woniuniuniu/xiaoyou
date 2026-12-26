@@ -378,7 +378,7 @@ let settings: AppSettings = {
   mcpEnabled: true,
   mcpPort: 27421,
   askBubbleEnabled: true,
-  keyboardLayout: isMacPlatform() ? 'macbook' : '65',
+  keyboardLayout: isMacPlatform() || /Win/.test(navigator.platform) ? 'macbook' : '65',
   trackpadEnabled: false,
   whiteKeyboard: true,
   keyboardOrientation: 'cat',
@@ -12294,7 +12294,7 @@ async function bootstrap(): Promise<void> {
     releaseVirtualKey(true);
     syncKeyboardHoverCursor(false);
     engine3d?.cancelHandover();
-    if (isMacPlatform() && neo.splitEnabled) {
+    if (neo.splitEnabled) {
       dragInFlight = true;
       try { await invoke('start_pet_drag'); }
       finally { dragInFlight = false; }

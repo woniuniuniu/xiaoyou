@@ -6181,6 +6181,15 @@ fn run_windows_native_drag(app: AppHandle, initial_cursor: Option<(i32, i32)>) -
         );
     }
 
+    if !is_win7 && !drag_via_middle && neo::split_enabled() {
+        let hit = (
+            (start_cx - start_wx) as f64 / win_w.max(1) as f64,
+            (start_cy - start_wy) as f64 / win_h.max(1) as f64,
+        );
+        neo::track_windows_drag(&app, (start_cx, start_cy), Some(hit));
+        WIN_NATIVE_DRAG_ACTIVE.store(false, Ordering::Release);
+        return true;
+    }
     if is_win7 {
         win7_layered::release_fishing_capture();
     }
@@ -12547,7 +12556,7 @@ fn win_elevated_webview2_user_data_folder(
     exe_dir: &std::path::Path,
 ) -> std::path::PathBuf {
     local_app_data
-        .map(|base| base.join("com.kurocat.pet").join("EBWebView-Admin"))
+        .map(|base| base.join("org.woniu.citrus").join("EBWebView-Admin"))
         .unwrap_or_else(|| exe_dir.join("WebView2Data-Admin"))
 }
 
@@ -12693,9 +12702,9 @@ static WINDOWS_SINGLE_INSTANCE_MUTEX: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 
 #[cfg(windows)]
-const WIN_SINGLE_INSTANCE_MUTEX_NAME: &str = "Local\\KuroCat.SingleInstance.Mutex";
+const WIN_SINGLE_INSTANCE_MUTEX_NAME: &str = "Local\\Xiaoyou.SingleInstance.Mutex";
 #[cfg(windows)]
-const WIN_SINGLE_INSTANCE_WAKE_EVENT: &str = "Local\\KuroCat.ShowExisting.Event";
+const WIN_SINGLE_INSTANCE_WAKE_EVENT: &str = "Local\\Xiaoyou.ShowExisting.Event";
 
 #[cfg(windows)]
 fn win_single_instance_mutex_name() -> String {
@@ -15948,7 +15957,7 @@ mod side_menu_layout_tests {
         let isolated = super::win_elevated_webview2_user_data_folder(Some(local), exe_dir);
         assert_eq!(
             isolated,
-            std::path::PathBuf::from(r"C:\Users\alice\AppData\Local\com.kurocat.pet\EBWebView-Admin")
+            std::path::PathBuf::from(r"C:\Users\alice\AppData\Local\org.woniu.citrus\EBWebView-Admin")
         );
         let fallback = super::win_elevated_webview2_user_data_folder(None, exe_dir);
         assert_eq!(

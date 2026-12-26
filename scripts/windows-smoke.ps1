@@ -1,0 +1,47 @@
+param([string]$Installer)
+$ErrorActionPreference = "Stop"
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') { throw 'Run on Windows CI only' }
+$folder = Join-Path $env:RUNNER_TEMP "XiaoyouTest-$([guid]::NewGuid())"
+$setup = Start-Process -FilePath $Installer -ArgumentList "/S /D=$folder" -Wait -PassThru
+if ($setup.ExitCode -ne 0) {throw "Install failed $($setup.ExitCode)"}
+foreach($file in 'Xiaoyou.exe','KuroCat-LICENSE.txt','GlowSans-OFL.txt','dafeiyu-LICENSE.txt','piano-ATTRIBUTION.txt'){
+  if (!(Test-Path (Join-Path $folder $file))) {throw "Missing $file"}
+}
+Write-Host "Installed with all four attribution files"
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class PetWindows {
+  private delegate bool Callback(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Callback cb, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint id);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect r);
+  struct Rect {public int x,y,right,bottom;}
+  public static int Count(uint id) {
+    int n=0;
+    EnumWindows((h,l)=>{
+      uint pid; Rect r;
+      GetWindowThreadProcessId(h,out pid);
+      if(pid==id && IsWindowVisible(h) && GetWindowRect(h,out r) && r.right-r.x>100 && r.bottom-r.y>100)n++;
+      return true;
+    },IntPtr.Zero);
+    return n;
+  }
+}
+'@
+$app = Start-Process -FilePath (Join-Path $folder 'Xiaoyou.exe') -ArgumentList '--neo-preview' -PassThru
+try {
+  $stable=0
+  for ($i=0; $i -lt 45; $i++){
+    Start-Sleep 1
+    if ($app.HasExited) {throw "App exited $($app.ExitCode)"}
+    $count=[PetWindows]::Count($app.Id)
+    if ($count -ge 2) {$stable++} else {$stable=0}
+    if ($stable -ge 4) {break}
+  }
+  if ($stable -lt 4) {throw "Expected pet and checklist, visible windows: $count"}
+  Write-Host "PASS Windows startup: $count visible windows"
+} finally {
+  if (!$app.HasExited) {$app.Kill();$app.WaitForExit()}
+}

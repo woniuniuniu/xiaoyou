@@ -11,6 +11,7 @@
     "build:android-web": "vite build --config android/vite.android.config.ts",
     "preview": "vite preview",
     "tauri": "tauri",
+    "posttauri": "node scripts/windows-smoke.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },

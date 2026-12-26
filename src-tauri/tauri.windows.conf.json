@@ -1,0 +1,19 @@
+{
+  "mainBinaryName": "Xiaoyou",
+  "bundle": {
+    "icon": ["icons/neo.ico"],
+    "shortDescription": "小柚 · Windows Beta 桌宠与待办清单",
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "languages": ["SimpChinese", "English"],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/neo.ico",
+        "uninstallerIcon": "icons/neo.ico",
+        "installerHooks": null,
+        "sidebarImage": null,
+        "headerImage": null
+      }
+    }
+  }
+}

@@ -38,7 +38,7 @@ export function userInput() {
 export async function connectPet(host: Host) {
   const blocked = () =>
     performance.now() < busyUntil || (host.cat() as KuroCatEngine3D|null)?.eatingNeo || host.blocked() || host.playing() || host.dragging() || !host.cat();
-  const desk = isMacPlatform() ? await Window.getByLabel('desk') : null;
+  const desk = isMacPlatform() || /Win/.test(navigator.platform) ? await Window.getByLabel('desk') : null;
   const surface = desk && desktopSurface(desk);
   const syncDock = () => {
     const cat = host.cat();
