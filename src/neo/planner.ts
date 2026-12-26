@@ -6,11 +6,14 @@ type Dialog = (title:string, html:string) => void;
 const store = 'citrus.planner.v1';
 const enabled = isTauri();
 const mac = enabled && /Mac/.test(navigator.platform);
+const win = enabled && /Win/.test(navigator.platform);
+const deepseek = mac || win;
+const vault = win ? 'Windows 凭据管理器' : '钥匙串';
 const $ = (id:string) => document.getElementById(id)!;
 const names = {local:'本地整理', deepseek:'DeepSeek', codex:'Codex'};
 const manage = (action:string, key?:string) => invoke<void>('neo_planner_key',{action,key});
 export function planner(sheet:HTMLDialogElement, dialog:Dialog, changed:()=>void) {
-  let saved = mac && localStorage.getItem('citrus.hasKey') === '1';
+  let saved = deepseek && localStorage.getItem('citrus.hasKey') === '1';
   let current:Provider = saved && localStorage.getItem(store) === 'deepseek' ? 'deepseek' : 'local';
   let editing = false;
   function release() {
@@ -18,7 +21,7 @@ export function planner(sheet:HTMLDialogElement, dialog:Dialog, changed:()=>void
     editing = false;
     void manage('release').catch(()=>{});
   }
-  if (mac) {
+  if (deepseek) {
     // A WebView reload during entry should not leave desktop typing paused.
     void manage('release').catch(()=>{});
     window.addEventListener('pagehide',release);
@@ -29,14 +32,13 @@ export function planner(sheet:HTMLDialogElement, dialog:Dialog, changed:()=>void
     });
   }
   function open() {
-    const picked = current === 'local' && mac && !saved ? 'deepseek' : current;
+    const picked = current === 'local' && deepseek && !saved ? 'deepseek' : current;
     dialog('任务整理',`<form id="planner">
       <div class="methods" role="group" aria-label="整理方式">
-        ${(['local','deepseek','codex'] as const).map(p=>`<button type="button" data-mode="${p}"
-          ${p === 'deepseek' && !mac || p === 'codex' && !mac ? 'disabled' : ''}>${names[p]}</button>`).join('')}
+        ${(['local','deepseek','codex'] as const).filter(p=>!win || p !== 'codex').map(p=>`<button type="button" data-mode="${p}"
+          ${p === 'deepseek' && !deepseek || p === 'codex' && !mac ? 'disabled' : ''}>${names[p]}</button>`).join('')}
       </div>
       <div class="planBody"></div>
-      ${enabled && /Win/.test(navigator.platform) ? '<p>Windows 测试版使用本地任务整理，暂不支持 DeepSeek 和 Codex。</p>' : ''}
       <div class="planNotice" role="status"></div>
       <button class="save" id="usePlan"></button>
     </form>`);
@@ -65,9 +67,9 @@ export function planner(sheet:HTMLDialogElement, dialog:Dialog, changed:()=>void
         <div class="group secret">
           <div><label for="credential">API Key</label><button id="getKey" type="button">获取 Key ↗</button></div>
           <input id="credential" type="password" maxlength="256" autocomplete="off" autocapitalize="off"
-            spellcheck="false" autocorrect="off" placeholder="${saved?'已存入钥匙串，输入可更换':'粘贴 sk- 开头的密钥'}">
+            spellcheck="false" autocorrect="off" placeholder="${saved?'已保存，输入可更换':'粘贴 sk- 开头的密钥'}">
         </div>
-        <p>密钥保存在本机钥匙串。启用后，每条新提交的任务会发往 DeepSeek，可能产生费用。失败时自动在本机整理。</p>
+        <p>密钥保存在本机的${vault}。启用后，每条新提交的任务会发往 DeepSeek，可能产生费用。失败时自动在本机整理。</p>
         ${saved?'<button id="dropKey" type="button">删除已保存的 Key</button>':''}`;
       const input = $('credential') as HTMLInputElement;
       input.onfocus = async () => {
@@ -81,7 +83,7 @@ export function planner(sheet:HTMLDialogElement, dialog:Dialog, changed:()=>void
       input.onblur = release;
       $('getKey').onclick = () => void manage('portal').catch(()=>notice.textContent='请打开 platform.deepseek.com');
       if (saved) $('dropKey').onclick = () => {
-        $('dropKey').textContent = '确认从钥匙串删除？';
+        $('dropKey').textContent = '确认删除密钥？';
         $('dropKey').onclick = async () => {
           try {
             await manage('delete');
@@ -90,7 +92,7 @@ export function planner(sheet:HTMLDialogElement, dialog:Dialog, changed:()=>void
             if (current === 'deepseek') apply('local');
             select('local');
             notice.textContent = '已删除密钥';
-          } catch { notice.textContent = '未能删除，请检查钥匙串权限'; }
+          } catch { notice.textContent = `未能删除，请检查${vault}权限`; }
         };
       };
       use.textContent = saved ? '使用 DeepSeek' : '保存并启用 DeepSeek';
@@ -121,7 +123,7 @@ export function planner(sheet:HTMLDialogElement, dialog:Dialog, changed:()=>void
             localStorage.setItem('citrus.hasKey','1');
             if (input) input.value = '';
           } catch (err) {
-            notice.textContent = typeof err === 'string' && err.startsWith('请粘贴') ? err : '未能保存，请检查钥匙串权限';
+            notice.textContent = typeof err === 'string' && err.startsWith('请粘贴') ? err : `未能保存，请检查${vault}权限`;
             return;
           } finally { use.disabled = false; }
         }

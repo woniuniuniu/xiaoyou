@@ -1,6 +1,22 @@
 param([string]$Installer)
 $ErrorActionPreference = "Stop"
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') { throw 'Run on Windows CI only' }
+# Exercise the actual vault implementation with a test-only target, no network or user key.
+$probe = Join-Path $env:RUNNER_TEMP "VaultTest-$([guid]::NewGuid())"
+New-Item -ItemType Directory -Path $probe | Out-Null
+Copy-Item src-tauri/src/neo_ai/vault.rs "$probe/lib.rs"
+@'
+[package]
+name = "vault-test"
+version = "0.1.0"
+edition = "2021"
+[lib]
+path = "lib.rs"
+[dependencies]
+windows-sys = {version="=0.59.0",features=["Win32_Foundation","Win32_Security_Credentials"]}
+'@ | Set-Content "$probe/Cargo.toml"
+cargo test --offline --manifest-path "$probe/Cargo.toml" --lib
+if ($LASTEXITCODE -ne 0) {throw "Windows credential test failed"}
 $folder = Join-Path $env:RUNNER_TEMP "XiaoyouTest-$([guid]::NewGuid())"
 $setup = Start-Process -FilePath $Installer -ArgumentList "/S /D=$folder" -Wait -PassThru
 if ($setup.ExitCode -ne 0) {throw "Install failed $($setup.ExitCode)"}
