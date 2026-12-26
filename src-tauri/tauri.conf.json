@@ -14,26 +14,6 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "label": "snack", "title": "小柚 · 零食", "url": "desk.html?snack",
-        "width": 58, "height": 58, "focus": false, "focusable": false, "visible": false,
-        "transparent": true, "decorations": false, "shadow": false, "alwaysOnTop": true,
-        "resizable": false, "skipTaskbar": true
-      },
-      {
-        "label": "desk", "title": "小柚 · MacBook Neo", "url": "desk.html",
-        "width": 300, "height": 320, "focus": false, "visible": false,
-        "transparent": true, "decorations": false, "shadow": false,
-        "resizable": false, "skipTaskbar": true, "acceptFirstMouse": true
-      },
-      {
-        "label": "neo", "title": "小柚", "url": "neo.html",
-        "width": 354, "height": 520, "x": 18, "y": 48,
-        "minWidth": 306, "minHeight": 358, "maximizable": false,
-        "resizable": true, "decorations": false, "transparent": true,
-        "shadow": false, "skipTaskbar": true, "focus": false, "visible": false,
-        "acceptFirstMouse": true
-      },
-      {
         "label": "main",
         "title": "小柚",
         "width": 420,
@@ -46,6 +26,29 @@
         "skipTaskbar": true,
         "focus": false,
         "visible": false,
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required --disable-background-networking --disable-sync --disable-extensions --disable-gpu-shader-disk-cache --disable-component-update --disable-default-apps --disable-domain-reliability --disable-speech-api --disable-print-preview --disable-metrics --disable-metrics-reporting --disable-breakpad --no-pings --renderer-process-limit=1 --num-raster-threads=1 --disk-cache-size=1048576 --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=Translate,BackForwardCache,MediaRouter,OptimizationHints,CalculateNativeWinOcclusion,SpareRendererForSitePerProcess,SpellCheck,AutofillServerCommunication,AudioServiceOutOfProcess,GlobalMediaControls,HardwareMediaKeyHandling,MediaSessionService,PictureInPicture,LiveCaption,HeavyAdIntervention,InterestFeedContentSuggestions,OptimizationTargetPrediction --js-flags=\"--max-old-space-size=40 --optimize-for-size\""
+      },
+      {
+        "label": "snack", "title": "小柚 · 零食", "url": "desk.html?snack",
+        "width": 58, "height": 58, "focus": false, "focusable": false, "visible": false,
+        "transparent": true, "decorations": false, "shadow": false, "alwaysOnTop": true,
+        "resizable": false, "skipTaskbar": true,
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required --disable-background-networking --disable-sync --disable-extensions --disable-gpu-shader-disk-cache --disable-component-update --disable-default-apps --disable-domain-reliability --disable-speech-api --disable-print-preview --disable-metrics --disable-metrics-reporting --disable-breakpad --no-pings --renderer-process-limit=1 --num-raster-threads=1 --disk-cache-size=1048576 --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=Translate,BackForwardCache,MediaRouter,OptimizationHints,CalculateNativeWinOcclusion,SpareRendererForSitePerProcess,SpellCheck,AutofillServerCommunication,AudioServiceOutOfProcess,GlobalMediaControls,HardwareMediaKeyHandling,MediaSessionService,PictureInPicture,LiveCaption,HeavyAdIntervention,InterestFeedContentSuggestions,OptimizationTargetPrediction --js-flags=\"--max-old-space-size=40 --optimize-for-size\""
+      },
+      {
+        "label": "desk", "title": "小柚 · MacBook Neo", "url": "desk.html",
+        "width": 300, "height": 320, "focus": false, "visible": false,
+        "transparent": true, "decorations": false, "shadow": false,
+        "resizable": false, "skipTaskbar": true, "acceptFirstMouse": true,
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required --disable-background-networking --disable-sync --disable-extensions --disable-gpu-shader-disk-cache --disable-component-update --disable-default-apps --disable-domain-reliability --disable-speech-api --disable-print-preview --disable-metrics --disable-metrics-reporting --disable-breakpad --no-pings --renderer-process-limit=1 --num-raster-threads=1 --disk-cache-size=1048576 --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=Translate,BackForwardCache,MediaRouter,OptimizationHints,CalculateNativeWinOcclusion,SpareRendererForSitePerProcess,SpellCheck,AutofillServerCommunication,AudioServiceOutOfProcess,GlobalMediaControls,HardwareMediaKeyHandling,MediaSessionService,PictureInPicture,LiveCaption,HeavyAdIntervention,InterestFeedContentSuggestions,OptimizationTargetPrediction --js-flags=\"--max-old-space-size=40 --optimize-for-size\""
+      },
+      {
+        "label": "neo", "title": "小柚", "url": "neo.html",
+        "width": 354, "height": 520, "x": 18, "y": 48,
+        "minWidth": 306, "minHeight": 358, "maximizable": false,
+        "resizable": true, "decorations": false, "transparent": true,
+        "shadow": false, "skipTaskbar": true, "focus": false, "visible": false,
+        "acceptFirstMouse": true,
         "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required --disable-background-networking --disable-sync --disable-extensions --disable-gpu-shader-disk-cache --disable-component-update --disable-default-apps --disable-domain-reliability --disable-speech-api --disable-print-preview --disable-metrics --disable-metrics-reporting --disable-breakpad --no-pings --renderer-process-limit=1 --num-raster-threads=1 --disk-cache-size=1048576 --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=Translate,BackForwardCache,MediaRouter,OptimizationHints,CalculateNativeWinOcclusion,SpareRendererForSitePerProcess,SpellCheck,AutofillServerCommunication,AudioServiceOutOfProcess,GlobalMediaControls,HardwareMediaKeyHandling,MediaSessionService,PictureInPicture,LiveCaption,HeavyAdIntervention,InterestFeedContentSuggestions,OptimizationTargetPrediction --js-flags=\"--max-old-space-size=40 --optimize-for-size\""
       }
     ],

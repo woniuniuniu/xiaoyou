@@ -35,12 +35,17 @@ try {
   $stable=0
   for ($i=0; $i -lt 45; $i++){
     Start-Sleep 1
-    if ($app.HasExited) {throw "App exited $($app.ExitCode)"}
+    if ($app.HasExited) {
+      Get-Content "$env:APPDATA/kuro-cat-pet-neo/crash.log" -Tail 12 -ErrorAction SilentlyContinue
+      Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000;StartTime=(Get-Date).AddMinutes(-2)} -ErrorAction SilentlyContinue | Where-Object Message -match 'Xiaoyou.exe' | Select-Object -First 1 -ExpandProperty Message
+      throw "App exited $($app.ExitCode)"
+    }
     $count=[PetWindows]::Count($app.Id)
+    Write-Host "Startup second $i, windows $count"
     if ($count -ge 2) {$stable++} else {$stable=0}
-    if ($stable -ge 4) {break}
+    if ($stable -ge 12) {break}
   }
-  if ($stable -lt 4) {throw "Expected pet and checklist, visible windows: $count"}
+  if ($stable -lt 12) {throw "Expected pet and checklist, visible windows: $count"}
   Write-Host "PASS Windows startup: $count visible windows"
 } finally {
   if (!$app.HasExited) {$app.Kill();$app.WaitForExit()}
