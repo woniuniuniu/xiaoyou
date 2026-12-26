@@ -170,7 +170,7 @@ $('#entry').onsubmit=e=>{
   input.value=''
   $('#entry button').disabled=true
   if(matchMedia('(max-width:768px)').matches)input.blur()
-  hint.textContent='勾掉刚写的小事，赚一根猫条'
+  hint.textContent='完成这项待办可获得一根猫条'
   render()
 }
 items.onclick=e=>{
@@ -217,7 +217,7 @@ async function feed(kind){
     if(sleeping)rest(false)
     food[kind]--
     render()
-    note(kind==='stick'?'舔一口…':'开饭啦！')
+    note(kind==='stick'?'舔一口…':'吃罐头…')
     hint.textContent=kind==='stick'?'小柚在吃猫条…':'小柚在吃罐头…'
     if(cat){
       cat.feedNeo(kind==='tin')
@@ -263,7 +263,7 @@ for(const btn of all('.food button')){
     }
     icon.style.left=e.clientX+'px'
     icon.style.top=e.clientY+'px'
-    note(onFur(e.clientX,e.clientY)?'松手开饭！':'给我吃吗？')
+    note(onFur(e.clientX,e.clientY)?'松手喂猫':'给我吃吗？')
   }
   btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=e=>{
     if(!drag||drag.id!==e.pointerId)return

@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e8e3d6">
-<meta name="description" content="小柚是一只住在 Mac 桌面上的 3D 猫咪。你打字，它也敲键盘。勾掉待办，赚猫条和罐头，亲手喂给它。">
+<meta name="description" content="小柚是一款免费开源的 Mac 桌宠，带有待办清单。清单可以自动拆分任务，完成任务可获得猫条或罐头，用来喂猫。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta property="og:title" content="小柚 · 在 Mac 上养一只猫">
-<meta property="og:description" content="陪你敲键盘，等你喂猫条。来试试四款配色，给桌面添个小伙伴。">
-<meta property="og:image" content="https://bozhufarm.com/xiaoyou/assets/desk.jpg">
+<meta property="og:title" content="小柚 · Mac 桌宠与待办清单">
+<meta property="og:description" content="小柚会跟着你打字。清单能自动拆分任务。完成任务可获得猫条或罐头，用来喂猫。">
+<meta property="og:image" content="https://bozhufarm.com/xiaoyou/assets/desk.jpg?v=info2">
 <meta property="og:url" content="https://bozhufarm.com/xiaoyou/">
 <link rel="canonical" href="https://bozhufarm.com/xiaoyou/">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preload" as="font" href="assets/glow-bold.woff2?v=fork1" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="desk-2.css?v=fork1">
-<script src="desk-2.js" type="module"></script>
+<link rel="preload" as="font" href="assets/glow-bold.woff2?v=info2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="desk-2.css?v=info2">
+<script src="desk-2.js?v=info2" type="module"></script>
 <title>小柚 · Mac 桌宠与待办清单</title>
 </head>
 <body>
@@ -32,8 +32,8 @@
 </nav></header>
 <main>
 <section id="play" aria-labelledby="headline">
-<h1 id="headline">你打字，<em>它也打</em>。</h1>
-<p class="sub">小柚是一只免费开源的 Mac 桌宠。<span>勾掉一件待办，就能喂它一口。</span></p>
+<h1 id="headline">Mac 桌宠与<em>待办清单</em></h1>
+<p class="sub">小柚会跟着你打字。清单能自动拆分任务。<span>完成任务可获得猫条或罐头，用来喂猫。</span></p>
 <div class="desk">
 <div class="pet">
 <button id="stage" type="button" aria-label="摸摸小柚，睡着时点一下叫醒它">
@@ -54,7 +54,7 @@
 <div class="tasks">
 <div class="checklist">
 <div class="listTitle"><h2>今日待办</h2><span id="count">0 / 3</span><button id="reset" aria-label="重置示例任务" title="重置示例任务"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button></div>
-<form id="entry" autocomplete="off"><input id="task" type="text" maxlength="36" placeholder="写件小事，小柚跟着打字" aria-label="添加一件小事" enterkeyhint="done"><button aria-label="添加待办" disabled><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></form>
+<form id="entry" autocomplete="off"><input id="task" type="text" maxlength="36" placeholder="添加待办" aria-label="添加待办" enterkeyhint="done"><button aria-label="添加待办" disabled><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></form>
 <div id="items">
 <button class="todo" data-food="stick" aria-pressed="false"><svg><use href="#check"/></svg><span>背 20 个六级单词</span><small>猫条</small></button>
 <button class="todo" data-food="tin" aria-pressed="false"><svg><use href="#check"/></svg><span>剪完这周的短片</span><small>罐头</small></button>
@@ -66,27 +66,27 @@
 </div>
 </div>
 
-<div id="hint" role="status">勾选待办，领取猫条和罐头</div>
+<div id="hint" role="status">完成待办后，点击或拖动零食喂猫</div>
 </div>
 </div>
 </section>
 <section id="thanks" class="wrap">
 <h2><svg viewBox="0 0 55 50" aria-hidden="true"><path d="M24 46C19 34-5 14 6 5c7-6 17 3 21 14C36 3 50 2 51 14c1 11-16 24-27 32Z"/></svg>特别感谢开源项目 <a href="https://kurocat.org/" target="_blank" rel="noopener noreferrer"><em>KuroCat</em> ↗</a></h2>
-<p>两只爪子交替敲键盘，眼睛追着光标跑，吃猫条还会伸出小舌头。<br>这些细节都来自 <strong>谦一和 KuroCat 的开源贡献者</strong>。谢谢你们把小猫分享给大家！<br>小柚是 KuroCat 的独立社区分支（Fork），加入了 MacBook Neo、四款配色和待办奖励。</p>
+<p>感谢<strong>谦一和所有贡献者</strong>开源 KuroCat。<br>小柚是 KuroCat 的独立社区分支，沿用了原作的 3D 猫咪、键鼠互动和吃猫条的动作。<br>我们在原作上增加了待办清单、任务奖励和四种配色的 MacBook Neo。</p>
 <div><a href="https://kurocat.org/" target="_blank" rel="noopener noreferrer">原作官网 ↗</a><a href="https://github.com/qianyiai/KuroCat" target="_blank" rel="noopener noreferrer">KuroCat 源码 ↗</a><a href="licenses.txt">MIT 许可与版权声明</a></div>
-<a class="fork-link" href="https://github.com/woniuniuniu/xiaoyou" target="_blank" rel="noopener noreferrer">查看小柚的开源分支 ↗</a>
+<a class="fork-link" href="https://github.com/woniuniuniu/xiaoyou" target="_blank" rel="noopener noreferrer">小柚源码 ↗</a>
 </section>
 <section class="wrap faq" id="help">
-<div class="get"><h2>带小柚回家。</h2>
+<div class="get"><h2>下载与安装</h2>
 <p>Apple 芯片 Mac · 24.6 MB<br>公开测试版，尚未通过 Apple 公证。<br>macOS 可能阻止启动。</p>
 <a class="download" href="download/Xiaoyou-arm64.dmg" download><svg><use href="#arrow"/></svg>下载 Mac 版</a>
 </div>
 <div>
 <details id="install"><summary>怎样在 Mac 上安装小柚？</summary><p>在 Apple 芯片 Mac 上<a href="download/Xiaoyou-arm64.dmg" download>下载 DMG</a>，打开后把「小柚」拖进「应用程序」，复制完成后从那里启动。升级前请先退出旧版。当前测试版为本地签名，尚未经过 Apple 公证，macOS 可能阻止启动。遇到拦截可保留系统安全设置，先在本页试玩。</p><p class="checksum">DMG 文件 SHA-256<br><code>ef600a355fdfbf0103415a698eba16906c5f7cbe36fa1410d5356a812724aae1</code></p></details>
-<details><summary>支持哪些设备？</summary><p>安装包适用于 Apple 芯片 Mac，包括 MacBook Neo。点击左上角的苹果菜单，在「关于本机」中查看芯片。暂不提供 Intel Mac、Windows、iPhone 或 iPad 安装包。手机也可以体验本页的互动示例。</p></details>
+<details><summary>支持哪些设备？</summary><p>网页版可以体验打字、添加待办和喂猫。自动拆分任务和桌面活动需要安装 Mac 版。安装包适用于 Apple 芯片 Mac，包括 MacBook Neo。点击左上角的苹果菜单，在「关于本机」中查看芯片。暂不提供 Intel Mac、Windows、iPhone 或 iPad 安装包。手机也可以体验本页的互动示例。</p></details>
 <details><summary>小柚为什么没有跟着我打字？</summary><p>要在其他应用中跟打，请在小柚的「偏好设置 → 打字联动」中查看输入监控状态。授权后按系统提示退出重开，在普通文本框试打，确认显示「已收到按键」。安全输入期间会暂停。只用清单或网页试玩无需此权限。</p></details>
 <details><summary>怎么切换配色、拖动和投喂？</summary><p>清单右上角的偏好设置有四个配色。笔记本模式下，拖猫头可以拎猫，拖小屏幕可以单独移动电脑。勾掉小任务得猫条，完成大任务得罐头。打开食盒点一下，或者把食物拖到小柚脸前松手。</p></details>
-<details><summary>待办会发给 AI 吗？</summary><p>默认在本机整理和保存待办。主动启用 DeepSeek 或 Codex 后，新提交的任务会发给所选服务，可能产生费用。请避免输入隐私信息。网页试玩只在当前页面运行，手动加入的待办也不会上传，刷新后重置。</p></details>
+<details><summary>待办会发给 AI 吗？</summary><p>默认在本机整理和保存待办。主动启用 DeepSeek 或 Codex 后，新提交的任务会发给所选服务，可能产生费用。请避免输入隐私信息。网页试玩只在当前页面运行，添加的待办不会上传，刷新后重置。</p></details>
 </div>
 </section>
 </main>

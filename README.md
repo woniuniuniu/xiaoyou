@@ -2,16 +2,16 @@
   <a href="https://bozhufarm.com/xiaoyou/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/neo/hero-dark.webp">
-      <img src="docs/neo/hero-light.webp" width="100%" alt="小柚在 MacBook Neo 上敲键盘，接着抱起猫条。你打字，它也打。你打勾，它开饭。">
+      <img src="docs/neo/hero-light.webp" width="100%" alt="小柚是带待办清单的 Mac 桌宠。图中演示了打字和喂猫功能。">
     </picture>
   </a>
 </p>
 
 <h1 align="center">小柚</h1>
 
-<p align="center"><b>一只住在 Mac 桌面上的猫。做完小事赚猫条，完成大任务赚罐头。</b></p>
+<p align="center"><b>小柚是一款带待办清单的 Mac 桌宠。</b></p>
 
-<p align="center">小柚是 <a href="https://github.com/qianyiai/KuroCat"><b>KuroCat</b></a> 的社区分支，由 <a href="https://www.xiaohongshu.com/user/profile/5faedce8000000000101c8a3"><b>蜗牛的科技笔记</b></a> 二次开发。免费开源。</p>
+<p align="center">小柚是开源项目 <a href="https://github.com/qianyiai/KuroCat"><b>KuroCat</b></a> 的社区分支，由 <a href="https://www.xiaohongshu.com/user/profile/5faedce8000000000101c8a3"><b>蜗牛的科技笔记</b></a> 二次开发。</p>
 
 <p align="center">
   <a href="https://bozhufarm.com/xiaoyou/"><b>在线试玩</b></a> ·
@@ -36,23 +36,23 @@
 </td>
 <td valign="top">
   <h3>特别感谢谦一和 KuroCat 的所有贡献者</h3>
-  <p>两只爪子交替敲键盘，眼睛追着鼠标跑，吃猫条还会伸出小舌头。这些我最喜欢的小动作，都来自 <a href="https://github.com/qianyiai/KuroCat"><b>KuroCat</b></a>。谢谢你们把它开源。</p>
-  <p>我给它配了一台 MacBook Neo，又做了一份能赚猫条的待办清单。</p>
-  <p><a href="https://github.com/qianyiai/KuroCat"><b>给原作点一颗 Star ↗</b></a> · <a href="https://kurocat.org/">原作官网</a> · <a href="README.KuroCat.md">原版 README</a></p>
+  <p>感谢你们开源 <a href="https://github.com/qianyiai/KuroCat"><b>KuroCat</b></a>。小柚沿用了原作的 3D 猫咪、键鼠互动和吃猫条的动作。</p>
+  <p>我们在原作上增加了待办清单、任务奖励和四种配色的 MacBook Neo。</p>
+  <p><a href="https://github.com/qianyiai/KuroCat"><b>原作仓库 ↗</b></a> · <a href="https://kurocat.org/">原作官网</a> · <a href="README.KuroCat.md">原版 README</a></p>
 </td>
 </tr>
 </table>
 
 <br>
 
-## 怎么玩
+## 主要功能
 
-| 陪你打字 | 等你喂饭 | 趴着睡觉 |
+| 键鼠互动 | 待办清单 | 桌面活动 |
 | :---: | :---: | :---: |
 | <img src="web/site/assets/indigo.webp" width="240" alt="靛蓝色小柚用触控板"> | <img src="web/site/assets/lick.webp" width="240" alt="小柚抱着猫条吃"> | <img src="web/site/assets/nap.webp" width="240" alt="银色小柚蜷在键盘上睡觉"> |
-| 你一动鼠标，它就腾出一只爪子滑触控板。 | 勾掉待办，打开食盒，把猫条或罐头拖到它嘴边。 | 拎走小柚，电脑留在原地。它会跑回键盘上打盹。 |
+| 小柚会跟着你打字。移动鼠标时，它会看向光标，用一只爪子滑动触控板。 | 清单可以自动拆分任务。完成小任务得猫条，完成大任务得罐头，都可以用来喂猫。 | 猫和电脑可以分开拖动。小柚会自己散步、跑回电脑前，或趴在键盘上睡觉。 |
 
-想试试？[打开网页](https://bozhufarm.com/xiaoyou/)，在「今日待办」里写一件小事，看看它的爪子。
+[网页版](https://bozhufarm.com/xiaoyou/)可以体验打字、添加待办和喂猫。自动拆分任务和桌面活动需要安装 Mac 版。
 
 ## 怎么安装
 
