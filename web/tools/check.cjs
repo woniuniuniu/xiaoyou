@@ -84,11 +84,20 @@ function watch(p){
  await p.click('[href="#help"]')
  await p.click('#install summary')
  await p.waitForSelector('#install[open]')
- assert.equal(await p.locator('a[download]').count(),3)
+ assert.equal(await p.locator('a[download]').count(),5)
+ await p.click('#win-install summary')
+ await p.waitForSelector('#win-install[open]')
  if(process.argv[2]){
-   const [d]=await Promise.all([p.waitForEvent('download'),p.click('nav .download')])
-   console.log(d.suggestedFilename())
-   await d.saveAs(require('node:path').join(require('node:os').tmpdir(),'xiaoyou-check.dmg'))
+   const [d]=await Promise.all([p.waitForEvent('download'),p.click('nav .download:not(.win)')])
+   const [win]=await Promise.all([p.waitForEvent('download'),p.click('nav .win')])
+   assert.equal(win.suggestedFilename(),'Xiaoyou-Windows-x64-Beta-1.exe')
+   for(const [file,section] of [[win,'#win-install'],[d,'#install']]){
+     const hash=require('node:crypto').createHash('sha256')
+     for await(const chunk of await file.createReadStream()) hash.update(chunk)
+     assert.equal(hash.digest('hex'),await p.textContent(section+' code'))
+   }
+   console.log(win.suggestedFilename(),d.suggestedFilename())
+   console.log('Both downloads match published SHA-256 values')
  }
  await p.close()
  const m=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})

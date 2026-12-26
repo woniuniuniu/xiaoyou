@@ -1,21 +1,22 @@
 <p align="center">
   <a href="https://bozhufarm.com/xiaoyou/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/neo/mac-tasks-dark.webp">
-      <img src="docs/neo/mac-tasks-light.webp" width="100%" alt="小柚是带待办清单的 Mac 桌宠。图中演示了打字和喂猫功能。">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/neo/desktop-dark.webp">
+      <img src="docs/neo/desktop-light.webp" width="100%" alt="小柚是带待办清单的桌面猫咪。图中演示了打字和喂猫功能。">
     </picture>
   </a>
 </p>
 
 <h1 align="center">小柚</h1>
 
-<p align="center"><b>小柚是一款带待办清单的 Mac 桌宠。</b></p>
+<p align="center"><b>小柚是一款带待办清单的桌面猫咪。</b></p>
 
 <p align="center">小柚是开源项目 <a href="https://github.com/qianyiai/KuroCat"><b>KuroCat</b></a> 的社区分支，由 <a href="https://www.xiaohongshu.com/user/profile/5faedce8000000000101c8a3"><b>蜗牛的科技笔记</b></a> 二次开发。</p>
 
 <p align="center">
   <a href="https://bozhufarm.com/xiaoyou/"><b>在线试玩</b></a> ·
   <a href="https://bozhufarm.com/xiaoyou/download/Xiaoyou-arm64.dmg"><b>下载 Mac 测试版</b></a> ·
+  <a href="https://bozhufarm.com/xiaoyou/download/Xiaoyou-Windows-x64-Beta-1.exe"><b>下载 Windows Beta</b></a> ·
   <a href="#怎么安装">安装</a> ·
   <a href="#问答">问答</a> ·
   <a href="https://github.com/woniuniuniu/xiaoyou/issues">反馈问题</a>
@@ -23,6 +24,7 @@
 
 <p align="center">
   <img alt="macOS · Apple 芯片" src="https://img.shields.io/badge/macOS-Apple%20%E8%8A%AF%E7%89%87-111?style=flat-square&logo=apple&logoColor=white">
+  <img alt="Windows x64 Beta" src="https://img.shields.io/badge/Windows-x64%20Beta-1175bf?style=flat-square">
   <a href="LICENSE"><img alt="MIT 开源" src="https://img.shields.io/badge/MIT-%E5%BC%80%E6%BA%90-111?style=flat-square"></a>
   <a href="https://github.com/qianyiai/KuroCat"><img alt="原作 KuroCat" src="https://img.shields.io/badge/%E5%8E%9F%E4%BD%9C-KuroCat-111?style=flat-square"></a>
 </p>
@@ -52,14 +54,22 @@
 | <img src="web/site/assets/indigo.webp" width="240" alt="靛蓝色小柚用触控板"> | <img src="web/site/assets/lick.webp" width="240" alt="小柚抱着猫条吃"> | <img src="web/site/assets/nap.webp" width="240" alt="银色小柚蜷在键盘上睡觉"> |
 | 小柚会跟着你打字。移动鼠标时，它会看向光标，用一只爪子滑动触控板。 | 清单可以自动拆分任务。完成小任务得猫条，完成大任务得罐头，都可以用来喂猫。 | 猫和电脑可以分开拖动。小柚会自己散步、跑回电脑前，或趴在键盘上睡觉。 |
 
-[网页版](https://bozhufarm.com/xiaoyou/)可以体验打字、添加待办和喂猫。自动拆分任务和桌面活动需要安装 Mac 版。
+[网页版](https://bozhufarm.com/xiaoyou/)可以体验打字、添加待办和喂猫。自动拆分任务和桌面活动需要安装桌面版。
 
 ## 怎么安装
+
+### Windows 10 / 11 x64（Beta 1）
+
+[下载 Windows 安装包](https://bozhufarm.com/xiaoyou/download/Xiaoyou-Windows-x64-Beta-1.exe)，打开后按提示安装。缺少 WebView2 时需要联网。安装包未签名，SmartScreen 可能阻止安装，请保留系统安全设置。
+
+Windows 版支持本地任务整理，暂未接入 DeepSeek 和 Codex。键鼠联动可以在记事本里试用。
+
+### Apple 芯片 Mac
 
 1. [下载小柚](https://bozhufarm.com/xiaoyou/download/Xiaoyou-arm64.dmg)，打开 DMG，把「小柚」拖进「应用程序」。
 2. 从「应用程序」打开小柚。想让它跟着你打字，在「偏好设置 → 打字联动」里按提示开启输入监控。
 
-> 目前支持 **Apple 芯片 Mac**。测试版采用本地签名，尚未通过 Apple 公证，系统可能阻止启动。[查看安装说明和文件校验值](https://bozhufarm.com/xiaoyou/#help)
+> 测试版采用本地签名，尚未通过 Apple 公证，系统可能阻止启动。[查看安装说明和文件校验值](https://bozhufarm.com/xiaoyou/#help)
 
 ## 问答
 
@@ -68,14 +78,14 @@
 
 可以。比如写下「剪完这周的 Vlog」，点开任务卡片就能看步骤。默认在本机整理，免费，不用填 API Key。
 
-如果自己接入 DeepSeek 或 Codex，新提交的任务会发给所选服务，可能产生费用。DeepSeek 密钥保存在 macOS 钥匙串里。反馈问题时，请隐去密钥和个人任务。
+在 Mac 上，如果自己接入 DeepSeek 或 Codex，新提交的任务会发给所选服务，可能产生费用。DeepSeek 密钥保存在 macOS 钥匙串里。反馈问题时，请隐去密钥和个人任务。
 
 </details>
 
 <details>
 <summary><b>不开输入监控也能用吗？</b></summary>
 
-可以。清单、喂猫和网页试玩都可以直接用。只有让小柚跟着你在其他应用里打字，才需要开启输入监控。网页只在示例输入框里响应打字，刷新后清空任务。
+可以。清单、喂猫和网页试玩都可以直接用。在 Mac 上，只有让小柚跟着你在其他应用里打字，才需要开启输入监控。网页只在示例输入框里响应打字，刷新后清空任务。
 
 </details>
 
@@ -91,7 +101,7 @@
 <details>
 <summary><b>怎么从源码运行？</b></summary>
 
-在 Mac 上准备好 Xcode 命令行工具、稳定版 Rust、Node.js 24 或更新版本和 npm。
+准备稳定版 Rust、Node.js 24 或更新版本和 npm。Mac 需要 Xcode 命令行工具，Windows 需要 MSVC C++ 构建工具、Windows SDK 和 WebView2。
 
 ```sh
 git clone --branch xiaoyou https://github.com/woniuniuniu/xiaoyou.git
@@ -108,6 +118,7 @@ npm run tauri:dev
 | 检查并构建前端 | `npm run build` |
 | 检查原生代码 | `cargo check --locked --manifest-path src-tauri/Cargo.toml` |
 | 构建本地 Mac 应用 | `npm run tauri build -- --bundles app --no-sign` |
+| 在 Windows x64 上构建安装包 | `npm run tauri -- build --bundles nsis` |
 | 在浏览器里运行试玩页 | 参考 [web/README.md](web/README.md) |
 
 [小柚交互与清单](src/neo/) · [桌面端连接](src-tauri/src/neo.rs) · [可选的任务整理](src-tauri/src/neo_ai.rs) · [Codex 状态事件示例](docs/neo/hooks.json) · [网站源代码](web/)

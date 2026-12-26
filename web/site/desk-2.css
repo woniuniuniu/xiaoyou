@@ -1,5 +1,5 @@
-@font-face{font-family:Glow;src:url(assets/glow-bold.woff2?v=info2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:Glow;src:url(assets/glow-regular.woff2?v=info2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Glow;src:url(assets/glow-bold.woff2?v=winbeta1) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Glow;src:url(assets/glow-regular.woff2?v=winbeta1) format('woff2');font-weight:400;font-display:swap}
 :root{
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
  --ink:#141414;--paper:#e8e3d6;--card:#fbf8f0;--muted:#5b594f;--lime:#cce600;--mark:#cce600;--line:#14141439;--edge:1.5px solid var(--ink);
@@ -173,3 +173,11 @@ footer a{color:var(--ink)}
 #thanks .fork-link:hover{color:var(--ink);background:var(--lime)}
 #thanks div{flex-wrap:wrap;row-gap:8px}
 @media(max-width:375px){#thanks div{font-size:12px;column-gap:10px}}
+
+.download.win{background:#c6e5ff}
+.download.win:hover{background:var(--ink)}
+.win b{margin-left:6px;border:1px solid;border-radius:10px;padding:1px 5px;font:600 11px/1.2 system-ui}
+nav .download span:first-of-type,.win span{margin:0 .25em 0 0}
+@media(max-width:680px){nav a[href="#help"]{display:none}nav .download span{display:none}}
+@media(max-width:480px){nav .download svg{display:none}nav .download{padding:0 9px}}
+@media(max-width:370px){nav a,nav .download{padding:0 5px}nav .brand img{width:24px;height:24px}.win b{margin-left:3px;padding:1px 3px}}
