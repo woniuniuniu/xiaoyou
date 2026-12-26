@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://bozhufarm.com/xiaoyou/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/neo/hero-dark.webp">
-      <img src="docs/neo/hero-light.webp" width="100%" alt="小柚是带待办清单的 Mac 桌宠。图中演示了打字和喂猫功能。">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/neo/mac-tasks-dark.webp">
+      <img src="docs/neo/mac-tasks-light.webp" width="100%" alt="小柚是带待办清单的 Mac 桌宠。图中演示了打字和喂猫功能。">
     </picture>
   </a>
 </p>
